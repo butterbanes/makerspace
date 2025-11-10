@@ -1,10 +1,8 @@
 #ifndef ENUMROLE_H
 #define ENUMROLE_H
 
-
 // by modern C++ standards, enum class has better security/features
-enum class Role
-{
+enum class Role {
     Member,
     Admin
 };

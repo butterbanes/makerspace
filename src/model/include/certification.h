@@ -4,22 +4,21 @@
 #include <cstdint>
 #include <string>
 
-class Certification
-{
-    public:
-        Certification(const std::string&, const std::string&, const std::string&);
-        
-        const std::string& getId() const;
-        const std::string& getName() const;
-        const std::string& getMachineName() const;
+class Certification {
+public:
+    Certification(const std::string&, const std::string&, const std::string&);
 
-        void setName(const std::string&);
-        void setMachineName(const std::string&);
+    const std::string& getId() const;
+    const std::string& getName() const;
+    const std::string& getMachineName() const;
 
-    private:
-        std::string id;
-        std::string name;
-        std::string machineName;
+    void setName(const std::string&);
+    void setMachineName(const std::string&);
+
+private:
+    std::string id;
+    std::string name;
+    std::string machineName;
 };
 
 #endif /*CERTIFICATION_H*/

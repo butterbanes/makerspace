@@ -1,11 +1,11 @@
 #include "../include/user.h"
 
-User::User(const std::string& id, const std::string& name, const std::string& email, Role role=Role::Member)
+User::User(const std::string& id, const std::string& name, const std::string& email, Role role = Role::Member)
 {
-    this->id    = id;
-    this->name  = name;
+    this->id = id;
+    this->name = name;
     this->email = email;
-    this->role  = role;
+    this->role = role;
 }
 
 const std::string& User::getId() const
@@ -52,18 +52,17 @@ void User::removeCertification(const std::string& certId)
 {
     // find the vector position of the certId and erase
     auto certStartIt = this->certifications.begin();
-    auto certEndIt   = this->certifications.end();
+    auto certEndIt = this->certifications.end();
     this->certifications.erase(std::find(certStartIt, certEndIt, certId));
 }
 
 bool User::hasCertification(const std::string& certId) const
 {
     auto certStartIt = this->certifications.begin();
-    auto certEndIt   = this->certifications.end();
-    
+    auto certEndIt = this->certifications.end();
+
     // std::find returns iterator to end of vector if item DNE
-    if (std::find(certStartIt, certEndIt, certId) == certEndIt)
-    {
+    if (std::find(certStartIt, certEndIt, certId) == certEndIt) {
         return false;
     }
 
@@ -72,6 +71,5 @@ bool User::hasCertification(const std::string& certId) const
 
 bool User::verifyPassword(const std::string& passwordHash) const
 {
-   return this->passwordHash == passwordHash; 
+    return this->passwordHash == passwordHash;
 }
-

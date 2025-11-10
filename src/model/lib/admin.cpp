@@ -1,6 +1,7 @@
 #include "../include/admin.h"
 
-Admin::Admin(const std::string& id, const std::string& name, const std::string& email) : User(id, name, email, Role::Admin)
+Admin::Admin(const std::string& id, const std::string& name, const std::string& email)
+    : User(id, name, email, Role::Admin)
 {
     // intentionally left empty
 }
@@ -27,18 +28,18 @@ std::vector<std::shared_ptr<Certification>> Admin::listAllCertifications() const
 
 std::shared_ptr<User> Admin::findUserById(const std::string& id) const
 {
-    auto usersStartIt  = this->users.begin();
-    auto usersEndIt    = this->users.end();
-    auto userPosIt     = std::find(usersStartIt, usersEndIt, id);
+    auto usersStartIt = this->users.begin();
+    auto usersEndIt = this->users.end();
+    auto userPosIt = std::find(usersStartIt, usersEndIt, id);
     std::shared_ptr<User> user = this->users.at(std::distance(usersStartIt, userPosIt));
     return user;
 }
 
 std::shared_ptr<Certification> Admin::findCertificationById(const std::string& certId) const
 {
-    auto certificationsStartIt  = this->certifications.begin();
-    auto certificationsEndIt    = this->certifications.end();
-    auto certificationPosIt     = std::find(certificationsStartIt, certificationsEndIt, certId);
+    auto certificationsStartIt = this->certifications.begin();
+    auto certificationsEndIt = this->certifications.end();
+    auto certificationPosIt = std::find(certificationsStartIt, certificationsEndIt, certId);
     std::shared_ptr<Certification> cert = this->certifications.at(std::distance(certificationsStartIt, certificationPosIt));
     return cert;
 }
@@ -51,7 +52,7 @@ std::vector<std::shared_ptr<User>> Admin::searchUsers(const std::string& query) 
 std::shared_ptr<User> Admin::createUser(const std::string& name, const std::string& email, Role role = Role::Member)
 {
     std::string newUserId = generateUID(); // TODO: implement generateUID()
-    std::shared_ptr<User> newUser = std::make_shared<User>(User(newUserId, name, email, role)); 
+    std::shared_ptr<User> newUser = std::make_shared<User>(User(newUserId, name, email, role));
     return newUser;
 }
 
@@ -71,6 +72,3 @@ std::string Admin::generateCID()
 {
     // TODO: fill this in
 }
-
-
-
