@@ -23,6 +23,20 @@ const std::string& User::getEmail() const
     return this->email;
 }
 
+const std::string& User::getPassword() const
+{
+    return this->passwordHash;
+}
+
+const bool User::isAdmin() const
+{
+    if (this->role == Role::Admin)
+    {
+        return true;
+    }
+    return false;
+}
+
 const std::vector<std::shared_ptr<Certification>>& User::getCertifications() const
 {
     return this->certifications;
@@ -48,32 +62,37 @@ void User::addCertification(std::shared_ptr<Certification> cert)
     this->certifications.push_back(cert);
 }
 
-// commented out so unit tests would run; compiler had issues with using std::find
-/*
 void User::removeCertification(const std::string& certId)
 {
-    // find the vector position of the certId and erase
-    auto certStartIt = this->certifications.begin();
-    auto certEndIt = this->certifications.end();
-    this->certifications.erase(std::find(certStartIt, certEndIt, certId));
-}
-*/
+    for (auto it = this->certifications.begin(); it != this->certifications.end(); )
+    {
+        if ((*it)->getId() == certId)
+        {
+            it = this->certifications.erase(it);  // erase returns next valid iterator
+        }
+        else
+        {
+            ++it;  // only increment if we didn't erase
+        }
+    }
 
-// commented out so unit tests would run; compiler had issues with using std::find
-/*
+}
+
 bool User::hasCertification(const std::string& certId) const
 {
     auto certStartIt = this->certifications.begin();
     auto certEndIt = this->certifications.end();
 
-    // std::find returns iterator to end of vector if item DNE
-    if (std::find(certStartIt, certEndIt, certId) == certEndIt) {
-        return false;
+    for(auto it : this->certifications)
+    {
+        if (it->getId() == certId)
+        {
+            return true;
+        }
     }
 
-    return true;
+    return false;
 }
-*/
 
 bool User::verifyPassword(const std::string& passwordHash) const
 {

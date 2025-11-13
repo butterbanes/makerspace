@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 #include "certification.h"
@@ -18,6 +19,8 @@ public:
     const std::string& getId() const;
     const std::string& getName() const;
     const std::string& getEmail() const;
+    const std::string& getPassword() const;
+    const bool         isAdmin() const;
     const std::vector<std::shared_ptr<Certification>>& getCertifications() const;
 
     void setName(const std::string&);
