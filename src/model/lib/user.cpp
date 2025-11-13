@@ -80,9 +80,6 @@ void User::removeCertification(const std::string& certId)
 
 bool User::hasCertification(const std::string& certId) const
 {
-    auto certStartIt = this->certifications.begin();
-    auto certEndIt = this->certifications.end();
-
     for(auto it : this->certifications)
     {
         if (it->getId() == certId)
