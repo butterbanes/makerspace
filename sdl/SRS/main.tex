@@ -1,0 +1,234 @@
+% CS 455, FA'25 Software Requirements Document template
+% Compile with XeLaTeX or PDFLaTeX
+%
+% Software requirements template based on the template from
+% https://tex.stackexchange.com/questions/42602/software-requirements-specification-with-latex
+%
+\documentclass[letterpaper,12pt,oneside,listof=totoc]{scrreprt}
+\usepackage{listings}
+\usepackage{underscore}
+\usepackage[bookmarks=true]{hyperref}
+\hypersetup{
+    bookmarks=false,                                % show bookmarks bar
+    pdftitle={Software Requirements Specification}, % title
+%    pdfauthor={Yiannis Lazarides},                  % author
+%    pdfsubject={TeX and LaTeX},                     % subject of the document
+%    pdfkeywords={TeX, LaTeX, graphics, images},     % list of keywords
+    colorlinks=true,                                % false: boxed links; true: colored links
+    linkcolor=blue,                                 % color of internal links
+    citecolor=black,                                % color of links to bibliography
+    filecolor=black,                                % color of file links
+    urlcolor=purple,                                % color of external links
+    linktoc=page                                    % only page is linked
+}%
+\def\myversion{1.0 }
+
+\date{\today}
+\author{} % suppress warning, do not fill this in
+\begin{document}
+
+% we don't use \maketitle because we overide the default title page here
+\begin{titlepage}
+\flushright
+\rule{\textwidth}{5pt}\vskip1cm
+\Huge{SOFTWARE REQUIREMENTS SPECIFICATION}\\
+\vspace{1.5cm}
+for\\
+\vspace{1.5cm}
+Makerspace Member's Skill Tracker\\                      %%% UPDATE THE TITLE PAGE TEXT
+\vspace{1.5cm}
+\LARGE{Release 1.0\\}
+\vspace{1.5cm}
+\LARGE{Version \myversion approved\\}
+\vspace{1.5cm}
+Prepared by:
+\footnotesize{Daniel Puckett  Lydia Sparks \\
+Micah Parris  Zola Rose \\
+Kori Gray  Jackson Ferrigno \\
+Kara Chobot  Ethan Smith \\}
+\vfill
+\rule{\textwidth}{5pt}
+\end{titlepage}
+
+\tableofcontents
+% this will be automatically created from chapters, sections, and subsections
+
+\listoftables
+% this will be automatically created from the table environment
+
+\chapter*{Revision History}
+% Update this table for each approved baselined revision of the requirements
+% Add the new content followed by a \hline
+
+\begin{tabular}{| c | p{0.60\textwidth} | p{0.30\textwidth} |}
+\hline
+Date     & Description   & Revised by \\
+10/28/2025 & Initial Version & MMST Team \\
+\hline
+\end{tabular}
+
+
+\chapter{INTRODUCTION}
+
+\section{Purpose}
+% purpose of this document
+The purpose of this document is to define the software requirements for the Makerspace Member Skills Tracker (MMST). 
+
+\section{Document Conventions}
+% how to read this document
+% for example "the follwing conforms to IEEE Standards Style Manual"
+% or "conforms to RFC 2199"
+% which define "shall" "should" "may" and typographic conventions
+This document conforms to the RFC 2119 Style Guidelines for SRS documents. \\
+
+\section{Acronyms}
+% list of acronyms used in this document that the typical reader won't know
+List of acronyms used throughout the paper \ref{tab:first}.\\
+\begin{table}
+\centering
+\begin{tabular} {|c| p{0.60\textwidth} | p{0.30\textwidth} |}
+\hline
+Acronym & Description \\
+\hline
+WCAG & Web Content Accessibility Guidelines \\
+\hline
+OWASP & Open Web Application Security Project\\
+\hline
+\end{tabular}
+\caption{Table of Acronyms.}
+\label{tab:first}
+\end{table}
+\section{Project Scope}
+% brief, high level description of the software and
+% what is in scope and what is out of scope for the project
+This Makerspace Members Skills Tracker system shall track, maintain and record training certifications for members of a maker space. It shall allow administrators to add, edit, and delete both users and equipment, and monitor the certifications associated with each. The system shall also allow users to see the certifications earned on each piece of equipment. \\
+
+
+\chapter{OVERALL DESCRIPTION}
+
+\section{Product Perspective}
+% background information about the software system to be built
+% what high level problem does it solve and why
+This software system tracks the training certifications of members in a makerspace, mitigating
+the use of equipment in the system by non-certified individuals. There are multiple roles in the
+system, administrative and non-administrative, where the administrators are allowed to add, edit,
+and delete non-administrative users, equipment, and certifications associated with equipment use
+from the system. Administrators are the only users with more than view-only access. The
+non-administrative users may use the system to check what certifications they need and which
+certifications they already have. The previously obtained certifications indicate what equipment
+users are allowed to operate. If an individual is trained, they are more
+likely than non-trained individuals to use the equipment correctly, preventing equipment damage
+and bodily harm to individuals. Managers of the makerspace can reference this software system
+to check for certification statuses of members seeking to operate equipment. \\ 
+
+\section{Product Features}
+% a detailed list describing software features, NOT CODE
+% may include example screens and reports to illustrate requirements
+% may include activity or other UML diagrams
+% these should be concise, unambiguous and easily testable/verifiable
+PF-1: User Authentication: 
+     Users shall be required to log in with an email and password before accessing the system. \\ \\
+PF-2: Authentication Storage: \\
+     User credentials shall be stored securely in accordance with the secure coding style guide.\\ \\
+PF-3: Role-base Acess: \\
+    The system shall have two user types - admin and member:
+    \begin{itemize}
+        \item Admins can edit, add and delete members, certifications, and equipment.
+    \end{itemize}
+    \begin{itemize}
+        \item Users can view their own certification records only.
+    \end{itemize} 
+PF-4: Certification Tracking:\\
+    The system shall store and allow users to view certifications each member holds to ensure equipment access is restricted to trained users.\\ \\
+PF-5: Web-Based Interface:\\
+    The system shall be accessible through a web browser.\\ \\
+PF-6: System Implementation Requirements:\\
+    The application shall be developed in C++ using the Witty (Web Toolkit) framework.\\ \\
+PF-7: Data Security:\\
+    The system shall prevent unauthorized access or data loss. \\ \\
+PF-8: Data Integrity:\\
+    User and certification data shall remain private, protected, and free from unauthorized modification.\\ \\
+PF-9: Member Record Content:\\
+    Member records shall include user type (admin or member) and the certifications each member holds that permit use of specific equipment. These records will include id, name, type, and a list of certifications.\\ \\
+PF-10: Admin Record Content:\\
+    Administrator records shall include credentials and privileges for full system access. The record shall include id and name\\ \\
+PF-11: Certification Record Content:\\
+    Certification records shall include the certification name, the equipment name or access it provides, and a list of members who hold it.\\\\
+PF-12: Equipment Record Content:\\ 
+    Equipment records shall include the equipment name, purpose, and the members certified to use it.\\ \\
+PF-13: Certification Search:\\
+    Administrators shall be able to search certifications and view related information, including the certification type and which members hold it.\\ \\
+PF-14: Equipment Search:\\
+    Administrators shall be able to search for equipment and view related information, including the list of certified members.\\ \\
+PF-15: Internal Use Restriction:\\
+    The system shall not support printing or external data export.\\\\
+
+\section{Operating Environment}
+% who are the users?
+% how will they use the system?
+% may include use cases and usage scenarios
+The users shall be members in a makerspace. These users shall have either an administrative role
+or a non-administrative role. The administrative users shall be able to add, edit, and delete
+non-administrative users, equipment, and certifications associated with equipment use. The
+non-administrative users shall be able to view their obtained and missing certifications associated
+with equipment use. If a certification is obtained, it shall indicate to the user that they are
+allowed to use the equipment associated with the certification. If a certification is missing,
+however, it shall indicate to the user that they must complete the necessary training to use
+specific equipment. To clarify administrative user and non-administrative user role differences, a
+usage scenario is provided. \\
+
+\begin{tabular}{| p{0.30\textwidth} | p{0.30\textwidth}| p{0.30\textwidth} |}
+\hline
+     Usage Examples & Administrative User Actions & Non-Administrative User Actions  \\
+\hline
+     A member wants to use a piece of equipment & Can view the user, can view the user's certifications, can add or remove certifications & Can view their profile and their certifications \\ 
+\hline
+    A new piece of equipment comes into the makerspace & The admin can add the equipment into the program, create new certifications to the machine, and give the new certification to users & No changes are seen by this user until changes are made by an Administrator\\
+\hline
+\end{tabular}
+
+\section{Design and Implementation Constraints}
+% restrictions on the software system design or implementation
+% client/server?
+% multiuser?
+% programming language?
+% specific libraries or technology?
+% diskspace required?
+% RAM required?
+% ??? other ???
+\begin{itemize}
+    \item The software shall run on the CS server.
+    \item The software shall be implemented in C++ using the web toolkit Witty.
+    \item The system shall support multiple, simultaneous users.
+    \item The system shall utilize the MVC design pattern.
+    \item The system shall utilize a local data store to properly protect all data.
+\end{itemize}
+
+\chapter{NONFUNCTIONAL REQUIREMENTS}
+
+\section{Performance Requirements}
+NFR-01: The program shall adhere to WCAG v2.2 guidelines~\cite{wcag}.
+
+\section{Safety Requirements}
+There are no safety concerns as this application is not positioned to cause physical harm or death to users.\\
+
+\section{Security Requirements}
+NFR-02: The program shall not allow data access from non-authorized or authenticated users.
+
+\section{Software Quality Attributes}
+NFR-03: The program codebase shall adhere to the WebKit Style Guide~\cite{webkit}.\\
+NFR-04: The program codebase shall adhere to the OWASP Securing Coding Checklist~\cite{owasp}. \\
+
+\chapter{STANDARDS AND REFERENCES}
+
+\section{Applicable Standards}
+% relevant standards, NIST? ISO? IEEE? RFC?
+OWASP Securing Coding Checklist \\
+WebKit Style Guidelines \\
+W3C WACG v2.2 Guidelines \\
+
+% list any external documents cited in this document
+\renewcommand{\bibname}{\section{References}}
+\bibliography{refs}
+\bibliographystyle{acm}
+\end{document}      
