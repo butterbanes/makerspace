@@ -4,13 +4,13 @@ The SDL contains all of the project's documentation including the following:
 
 * Team meeting minutes
 * Team work logs
-* [Software Requirements Specification (SRS)](SRS/SBOM_SRS_Baseline.pdf)
+* [Software Requirements Specification (SRS)](./SRS/Makerspace_SRS.pdf)
 * Software Development Management Plan (SDMP)
 * Code Style Guide
 * Secure Coding Guide
 * Configuration Management Plan (CM Plan)
 * Software Quality Assurance Plan (SQAP)
-* Software Design Document (SDD)
+* [Software Design Document (SDD)](./SDD/Makerspace_SDD.pdf)
 * Change requests
 * Requirements Traceability Verification Matrix (RTVM)
 * Test Plan
@@ -26,4 +26,3 @@ Change request documents should contain links (issue number) to the change reque
 Test results should contain links (issue number) to any relevant issues (test failures, peer reviews, etc.) as well as the names of the testers.
 
 [Back](README.md)
-
