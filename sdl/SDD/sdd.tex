@@ -194,11 +194,14 @@ const std::vector\textless std::shared_ptr\textless Certification\textgreater\te
 const std::string\& getEmail() const\\
 const std::string\& getId() const\\
 const std::string\& getName() const\\
+const std::string\& getRole() const\\
+const std::string\& getPassword() const\\
 bool hasCertification(const std::string\& certId) const\\
 void removeCertification(const std::string\& certId)\\
 void setEmail(const std::string\&)\\
 void setName(const std::string\&)\\
 void setPassword(const std::string\&)\\
+
 User(id, name, email, role=Role::Member)\\
 bool verifyPassword(const std::string\&) const\\\\
 
@@ -258,6 +261,12 @@ void User::setName(const string& name) {
 \end{lstlisting}
 
 \begin{lstlisting}[language=C++, numbers=left, basicstyle=\ttfamily\small]
+const std::string& User::getRole() const {
+    return &(this.role);
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, numbers=left, basicstyle=\ttfamily\small]
 string& User::getEmail() const {
     return &(this.email)
 }
@@ -312,6 +321,12 @@ void user::removeCertifications(const std::string& certId) {
 \begin{lstlisting}[language=C++, numbers=left, basicstyle=\ttfamily\small]
 void User::setPassword(const std::string&) const {
     this.passwordHash = string;
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, numbers=left, basicstyle=\ttfamily\small]
+const std::string& User::getPassword() const {
+    return &(this.passwordHash);
 }
 \end{lstlisting}
 
