@@ -1,5 +1,7 @@
 #include "../include/admin.h"
 
+#include <Wt/WUuid.h>
+
 Admin::Admin(const std::string& id, const std::string& name, const std::string& email)
     : User(id, name, email, Role::Admin)
 {
@@ -51,24 +53,26 @@ std::vector<std::shared_ptr<User>> Admin::searchUsers(const std::string& query) 
 
 std::shared_ptr<User> Admin::createUser(const std::string& name, const std::string& email, Role role = Role::Member)
 {
-    std::string newUserId = generateUID(); // TODO: implement generateUID()
+    std::string newUserId = generateUID();
     std::shared_ptr<User> newUser = std::make_shared<User>(User(newUserId, name, email, role));
     return newUser;
 }
 
 std::shared_ptr<Certification> Admin::createCertification(const std::string& name, const std::string& machineName)
 {
-    std::string newCertId = generateCID(); // TODO: implement generateCID()
+    std::string newCertId = generateCID();
     std::shared_ptr<Certification> newCert = std::make_shared<Certification>(Certification(newCertId, name, machineName));
     return newCert;
 }
 
 std::string Admin::generateUID()
 {
-    // TODO: fill this in
+    auto uuid = Wt::WUuid::createUuid();
+    return uuid.toString().toUTF8(); // convert to std::string
 }
 
 std::string Admin::generateCID()
 {
-    // TODO: fill this in
+    auto uuid = Wt::WUuid::createUuid();
+    return uuid.toString().toUTF8(); // convert to std::string
 }
