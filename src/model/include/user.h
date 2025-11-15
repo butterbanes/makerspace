@@ -7,6 +7,8 @@
 #include <type_traits>
 #include <vector>
 
+#include <Wt/Dbo/Dbo.h>
+
 #include "certification.h"
 #include "enumRole.h"
 
@@ -33,7 +35,12 @@ public:
 
     bool verifyPassword(const std::string&) const;
 
+    template<class Action>
+    void persist(Action& a);
+
 private:
+    friend class Wt::Dbo::access;
+
     std::string id;
     std::string name;
     std::string email;
@@ -41,5 +48,35 @@ private:
     std::vector<std::shared_ptr<Certification>> certifications;
     Role role;
 };
+
+namespace Wt {
+namespace Dbo {
+
+// Traits tell Wt::Dbo how the C++ type maps onto the database (ID type, table name).
+template<>
+struct dbo_traits<User> : public dbo_default_traits {
+    typedef std::string IdType;
+
+    // UUIDs are provided by the app, so no auto increment/generator.
+    static const bool usesSurrogateId = false;
+    static const bool useIdGenerator = false;
+
+    static IdType invalidId() { return {}; }
+    // Physical table backing this entity.
+    static const char* tableName() { return "users"; }
+};
+
+} // namespace Dbo
+} // namespace Wt
+
+template<class Action>
+void User::persist(Action& a)
+{
+    Wt::Dbo::id(a, id, "id");
+    Wt::Dbo::field(a, name, "name");
+    Wt::Dbo::field(a, email, "email");
+    Wt::Dbo::field(a, passwordHash, "password_hash");
+    Wt::Dbo::field(a, role, "role");
+}
 
 #endif /*USER_H*/
