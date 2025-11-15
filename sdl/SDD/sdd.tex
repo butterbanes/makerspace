@@ -1,0 +1,535 @@
+% CS 455, FA'25 Software Design Document template
+% Software design template based on the template from
+% https://tex.stackexchange.com/questions/42602/software-requirements-specification-with-latex
+%
+\documentclass[letterpaper,12pt,oneside,listof=totoc,parskip=full]{scrreprt}
+\usepackage{listings}
+\usepackage{underscore}
+\usepackage[bookmarks=true]{hyperref}
+\usepackage{graphicx}
+\usepackage{tabularray}
+\hypersetup{
+%    bookmarks=false,                                % show bookmarks bar
+    pdftitle={Software Design Document}, % title
+%    pdfauthor={Yiannis Lazarides},                  % author
+%    pdfsubject={TeX and LaTeX},                     % subject of the document
+%    pdfkeywords={TeX, LaTeX, graphics, images},     % list of keywords
+    colorlinks=true,                                % false: boxed links; true: colored links
+    linkcolor=blue,                                 % color of internal links
+    citecolor=black,                                % color of links to bibliography
+    filecolor=black,                                % color of file links
+    urlcolor=purple,                                % color of external links
+    linktoc=page                                    % only page is linked
+}%
+\def\myversion{1.0 }
+
+\date{\today}
+\author{} % suppress warning, do not fill this in
+\begin{document}
+
+% we don't use \maketitle because we overide the default title page here
+\begin{titlepage}
+\flushright
+\rule{\textwidth}{5pt}\vskip1cm
+\Huge{SOFTWARE DESIGN DOCUMENT}\\
+\vspace{1.5cm}
+for\\
+\vspace{1.5cm}
+Makerspace Members Skill Tracker\\
+\vspace{1.5cm}
+\LARGE{Release 1.0\\}
+\vspace{1.5cm}
+\LARGE{Version \myversion approved\\}
+\vspace{1.5cm}
+\footnotesize{Daniel Puckett  Lydia Sparks \\
+Micah Parris  Zola Rose \\
+Kori Gray  Jackson Ferrigno \\
+Kara Chobot  Ethan Smith \\}\\
+\vfill
+\rule{\textwidth}{5pt}
+\end{titlepage}
+
+\tableofcontents
+% this will be automatically created from chapters, sections, and subsections
+
+\listoffigures
+% this will be automatically created from the figure environment
+
+\listoftables
+% this will be automatically created from the table environment
+
+\chapter*{Revision History}
+% Update this table for each revision of the requirements
+% Add the new content followed by a \hline
+
+\begin{tabular}{| c | p{0.60\textwidth} | p{0.30\textwidth} |}
+\hline
+Date     & Description   & Revised by \\
+\hline
+%03/11/22 & Initial draft & Team name \\
+11/14/2025 & Inital Version & Makerspace Team \\
+\hline
+\end{tabular}
+
+% What is a Software Design Document (SDD)?
+%
+% Software design is a process by which the software requirements are translated into a representation of software components, interfaces, and data necessary for the implementation phase. The SDD shows how the software system will be structured to satisfy the requirements. It is the primary reference for code development and, therefore, it must contain all the information required by a programmer to write code. The SDD is typically performed in two stages. The first is a preliminary design in which the overall system architecture and data architecture is defined. In the second stage -- i.e., the detailed design stage -- more detailed data structures are defined and algorithms are developed for the defined architecture.
+%
+% This template is an annotated outline for a software design document adapted from the IEEE Recommended Practice for Software Design Descriptions. The IEEE Recommended Practice for Software Design Descriptions have been reduced in order to simplify this assignment while still retaining the main components and providing a general idea.
+%
+
+\chapter{INTRODUCTION}
+
+\section{Purpose}
+
+The purpose of this document is to define the software design requirements for the Makerspace Member Skills Tracker (MMST).
+
+\section{Scope}
+
+This Makerspace Members Skills Tracker system shall track, maintain, and record training certifications for members of a maker space. It shall allow administrators to add, edit, and delete both users and equipment, and monitor the certifications associated with each. The system shall also allow users to see the certifications earned on each piece of equipment.
+
+\section{Overview}
+
+This document details the design for the Makerspace Skills Tracker (MMST). It uses object-oriented descriptions to describe objects and their associated methods and attributes included in the design process. Each method is described through pseudocode
+
+\section{Definitions and Acronyms}
+
+List of acronyms used throughout the paper \ref{tab:first}.\\
+
+\begin{table}
+\centering
+\begin{tabular} {|c| p{0.60\textwidth} | p{0.30\textwidth} |}
+\hline
+Acronym & Description \\
+\hline
+WCAG & Web Content Accessibility Guidelines \\
+\hline
+OWASP & Open Web Application Security Project\\
+\hline
+MMST & Makerspace Member Skills Tracker \\
+\hline
+\end{tabular}
+\caption{Table of Acronyms.}
+\label{tab:first}
+\end{table}
+
+\pagebreak
+
+\chapter{SYSTEM OVERVIEW}
+
+	This software system will be a training certification for members of a makerspace. This system will be designed to allow administrators to add, edit, and delete users and equipment, as well as to monitor and manage the certifications associated with each. This system will also allow users to view their own certifications. By establishing this system environment, administrators will be able to easily identify which employees are eligible to work on each piece of equipment.
+This system will allow for a more concise and easily accessible user experience for both administrators and other employee users. More specifically, this system is built to manage employee certifications and confirm which employees are eligible to which pieces of equipment, not provide certifications or determine equipment status.
+This Makerspace Members Skills Tracker system shall track, maintain and obtain training certifications for members of a maker space. It shall allow administrators to add, edit, and delete both users and equipment, and monitor the certifications associated with each. The system shall also allow employees to see the certifications to which they are entitled based on each piece of equipment.
+
+
+
+\chapter{SYSTEM ARCHITECTURE}
+
+\section{Architectural Design}
+
+The primary design philosophy of the Makerspace Member Skills Tracker is to follow MVC. The end user's web browser will host the view components from Wt while the server processes the data through the controllers into the data models. The data will utilize a single database with two tables to store the user and certification data. The internal relationships can be seen in figure \ref{fig:architecture}.
+
+\begin{figure}
+    \centering
+    \includegraphics[scale=0.4]{images/Architecture.png}
+    \caption{Architecture}
+    \label{fig:architecture}
+\end{figure}
+
+\section{Decomposition Description}
+
+For the purposes of this system, the model and controller components have been combined into objects for improved modularity and maintainability. The breakdown of this new system can be seen in figure \ref{fig:class_diagram}.
+
+\begin{figure}
+    \centering
+    \includegraphics[scale=0.44]{images/Class_Diagram.png}
+    \caption{Data Class Objects}
+    \label{fig:class_diagram}
+\end{figure}
+\pagebreak
+\section{Design Rationale}
+
+Using object-oriented architecture allows us to create non-linear workflows and organized business logic for separation of concern and implementation details are abstracted away. Making the system reusable, safe, and clean.
+The object-oriented architecture also allows for modularity and provides clear mapping since our system is based on a real-world problem. It provides us with encapsulation to make system access more concise and straightforward.
+
+
+
+\chapter{DATA DESIGN}
+
+\section{Data Description}
+
+The list of users (administrative and non-administrative), certifications, and equipment will be stored in a database.
+Requests for information or operations to set information can be achieved by utilizing the given method functions for the desired class information.
+Information for each class is stored within itself as the appropriate data type (primarily strings) and organized by class and variable type and name.
+
+
+\section{Data Dictionary}
+
+Object: Admin\\
+Attributes:\\
+std::vector\textless std::shared_ptr\textless Certifications\textgreater \textgreater certifications\\
+std::vector\textless std::shared_ptr\textless User\textgreater \textgreater users\\
+Methods:\\
+Admin(id, name, email)\\
+void assignCertification(User\& user, std::shared_ptr\textless Certification\textgreater cert)\\
+std::shared_ptr\textless Certification\textgreater createCertification(const std::string\& name, const std::string\& machineName)\\
+std::shared_ptr\textless Certification\textgreater findCertificationById(const std::string\& id) const\\
+std::shared_ptr\textless User\textgreater findUserById(const std::string\& id) const\\
+std::vector\textless std::shared_ptr\textless Certification\textgreater\textgreater listAllCertifications() const\\
+std::vector\textless std::shared_ptr\textless User\textgreater\textgreater listAllUsers() const\\
+void removeCertification(User\& user, const std::string\& certId)\\
+std::vector\textless std::shared_ptr\textless User\textgreater\textgreater searchUsers(const std::string\& query) const\\
+
+Object: User\\
+Attributes:\\
+std::vector\textless std::shared_ptr\textless Certification\textgreater\textgreater certifications\\
+std::string email\\
+std::string id\\
+std::string name\\
+std::string passwordHash\\
+Role role\\
+Methods:\\
+void addCertification(std::shared_ptr\textless Certification\textgreater cert)\\
+const std::vector\textless std::shared_ptr\textless Certification\textgreater\textgreater\& getCertifications() const\\
+const std::string\& getEmail() const\\
+const std::string\& getId() const\\
+const std::string\& getName() const\\
+const std::string\& getRole() const\\
+const std::string\& getPassword() const\\
+bool hasCertification(const std::string\& certId) const\\
+void removeCertification(const std::string\& certId)\\
+void setEmail(const std::string\&)\\
+void setName(const std::string\&)\\
+void setPassword(const std::string\&)\\
+
+User(id, name, email, role=Role::Member)\\
+bool verifyPassword(const std::string\&) const\\\\
+
+Object: Certification\\
+Attributes:\\
+std::string id\\
+std::string machineName\\
+std::string name\\
+Methods:\\
+Certification(id, name, machineName)\\
+const std::string\& getId() const\\
+const std::string\& getName() const\\
+const std::string\& getMachineName() const\\
+void setName(const std:: string\&)\\
+void setMachineName(const std::string\&)\\
+
+
+
+\chapter{COMPONENT DESIGN}
+
+\section{User}
+
+\begin{lstlisting}[language=C++, numbers=left, basicstyle=\ttfamily\small]
+enum Role {
+    Memeber,
+    Admin
+};
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, numbers=left, basicstyle=\ttfamily\small]
+User::User(string id, string name, string email, Role role) {
+    this.id = id;
+    this.name = name;
+    this.email = email;
+    this.role = role;
+    this.certs = [];
+    this.passwordHash = database.users.get("id", id).passwordHash;
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, numbers=left, basicstyle=\ttfamily\small]
+string& User::getId() const {
+    return this.id;
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, numbers=left, basicstyle=\ttfamily\small]
+string& User::getName() const {
+    return &(this.name);
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, numbers=left, basicstyle=\ttfamily\small]
+void User::setName(const string& name) {
+    this.name = *name;
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, numbers=left, basicstyle=\ttfamily\small]
+const std::string& User::getRole() const {
+    return &(this.role);
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, numbers=left, basicstyle=\ttfamily\small]
+string& User::getEmail() const {
+    return &(this.email)
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, numbers=left, basicstyle=\ttfamily\small]
+void User::setEmail(const std::string&) {
+    this.email = email;
+}
+
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, numbers=left, basicstyle=\ttfamily\small]
+void User::addCertification(std::shared_ptr<Certification> cert) {
+    certifications.add(cert)
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, numbers=left, basicstyle=\ttfamily\small]
+const std::vector<std::shared_ptr<Certification>>& 
+                            User::getCertifications() const {
+    return this.certifications
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, numbers=left, basicstyle=\ttfamily\small]
+bool User::hasCertification(const std::string& certId) const {
+    bool hasCert = false;
+    
+    for cert in this.certs {
+        if (cert.id == certId) {
+            return true;
+        }
+    }
+
+    return hasCert;
+}
+
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, numbers=left, basicstyle=\ttfamily\small]
+void user::removeCertifications(const std::string& certId) {
+    for cert in this.certs {
+        if (cert.id == certId) {
+            this.certs.pop(cert);
+        }
+    }
+}
+
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, numbers=left, basicstyle=\ttfamily\small]
+void User::setPassword(const std::string&) const {
+    this.passwordHash = string;
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, numbers=left, basicstyle=\ttfamily\small]
+const std::string& User::getPassword() const {
+    return &(this.passwordHash);
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, numbers=left, basicstyle=\ttfamily\small]
+bool User::verifyPassword(const std::string&) const {
+    return passwordHash == string;
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, numbers=left, basicstyle=\ttfamily\small]
+\end{lstlisting}
+
+\section{Admin}
+
+\begin{lstlisting}[language=C++, numbers=left, basicstyle=\ttfamily\small]
+Admin::Admin(string id, string name, string email) {
+    super(id, name, email, Role:Admin);
+    this.users = database.get("Users");
+    this.certifications = database.get("Certifications");
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, numbers=left, basicstyle=\ttfamily\small]
+shared_ptr<Certification> Admin::findCertificationById(
+                                        const string& id) const {
+    return this.certifications.find(id);
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, numbers=left, basicstyle=\ttfamily\small]
+shared_ptr<User> Admin::findUserById(const string& id) const {
+    return this.users.find(id);
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, numbers=left, basicstyle=\ttfamily\small]
+vector<shared_ptr<Certification>> Admin::listAllCertifications() const {
+    return this.certifications;
+}
+
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, numbers=left, basicstyle=\ttfamily\small]
+vector<shared_ptr<Certification>> Admin::listAllUsers() const {
+    return this.users
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, numbers=left, basicstyle=\ttfamily\small]
+void Admin::removeCertification(User& user, const string& certId) {
+    this.user.removeCertification(certId);
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, numbers=left, basicstyle=\ttfamily\small]
+void Admin::assignCertification(User& user, 
+                            std::shared_ptr<Certification> cert) {
+    user.addCertification(cert);
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, numbers=left, basicstyle=\ttfamily\small]
+std::shard_ptr<Certification> createCertification(
+                            const std::string& name,
+                            const std::string& machineName) {
+    return std::shared_ptr<Certification> cert(
+                                            random().toString(),
+                                            name,
+                                            machineName);
+}
+\end{lstlisting}
+
+\section{Certification}
+
+\begin{lstlisting}[language=C++, numbers=left, basicstyle=\ttfamily\small]
+Certification::Certification(id, name, machineName) {
+    this.id = id;
+    this.name = name;
+    this.machineName = machineName;
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, numbers=left, basicstyle=\ttfamily\small]
+
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, numbers=left, basicstyle=\ttfamily\small]
+const std::string& Certification::getId() const {
+    return this.id;
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, numbers=left, basicstyle=\ttfamily\small]
+string& Certification::getName() const{
+	return this.name;
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, numbers=left, basicstyle=\ttfamily\small]
+string& Certification::getMachineName() const
+{
+	return this.machineName;
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, numbers=left, basicstyle=\ttfamily\small]
+void Certification::setName(const std:: string& givenName){
+	this.name = givenName;
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, numbers=left, basicstyle=\ttfamily\small]
+void Certification::setMachineName(
+                    const std:: string& givenMachineName){
+	this.MachineName = givenMachineName;
+}
+\end{lstlisting}
+\chapter{HUMAN INTERFACE DESIGN}
+
+\section{Overview of User Interface}
+
+	All users will be allowed to sign into the system with an appropriate username and password. If the information is incorrect, an error notification will be presented on the screen, otherwise the users will have gained access into the system.
+	All users will be able to monitor and identify the equipment to which they are certified to operate.
+Administrative users will have privileges beyond the basic non-administrative user privileges. They will have the ability to add, edit, and delete equipment and users, as well as the ability to add equipment certifications for employees.
+
+
+\section{Screen Designs}
+
+\begin{figure}
+    \centering
+    \includegraphics[scale=0.44]{images/SDD Task Division.png}
+    \caption{Login Page}
+    \label{fig:class_diagram}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[scale=0.44]{images/SDD Task Division (1).png}
+    \caption{User Page}
+    \label{fig:class_diagram}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[scale=0.44]{images/SDD Task Division (2).png}
+    \caption{Admin Page}
+    \label{fig:class_diagram}
+\end{figure}
+
+\chapter{REQUIREMENTS TRACEABILTY MATRIX}
+
+\begin{longtblr}[caption = {Requirements Matrix},
+  label = {tab:Matrix}] {| p{0.20\textwidth} | p{0.20\textwidth} | p{0.25\textwidth} | p{0.20\textwidth} |}
+\hline
+Req. ID  &  Design Comp. & Methods Attributes & Verification Method\\
+\hline
+PF-1 & User & passwordHash, email, verifyPassword() & Testing the login flow/process \\
+\hline
+PF-2 & User & passwordHash, setPassword() & Code review, security audits \\
+\hline
+PF-3 & User, Admin & role (Role enum: Member or Admin)(Admin inherits from User) & Access control testing \\
+\hline
+PF-4 & User, Certification, Admin & ertifications (User),
+addCertifications(), getCertifications(), hasCertifications() & DB queries, UI testing \\
+\hline
+PF-5 & View Components (Wt) & N/A - purely viewing & Browser compatibility testing \\
+\hline
+PF-6 & All Components & All classes/methods & Build verification \\
+\hline
+PF-7 & User, Admin, DB & verifyPassword(), role-based methods & Security testing, pen-testing \\
+\hline
+PF-8 & User, Admin & Role enforcement from Admin methods & Access contro testing \\
+\hline
+PF-9 & User & id, name, role, certifications, email & Data validation testing \\
+\hline
+PF-10 & Admin & id, name, email (all inherit from User) & Data validation testing \\
+\hline
+PF-11 & Certification & id, name, machineName, getName(), getMachineName() & Data validation testing \\
+\hline
+PF-12 & Certification (corresponds to equipment) & machineName, setMachineName() & Data validation testing \\
+\hline
+PF-13 & Admin & findCertification-ById(), listAllCertifications() & Search functionality testing \\
+\hline
+PF-14 & Admin & searchUsers(), findUserById(), listAllUsers() & Search functionality testing \\
+\hline
+PF-15 & View Components & N/A - user interface restriction & UI/feature testing \\
+\hline
+NFR-01 & View Components (Wt) & All UI elements & Accessibility testing, WCAG audit \\
+\hline
+NFR-02 & User, Admin & verifyPassword(), role checks in Admin methods & Security testing,Auth testing \\
+\hline
+NFR-03 & All Components & All Code & Code review (clang-format), static analysis \\
+\hline
+NFR-04 & All Components & Password handling, data validation (mainly using Wt) & Security code review, OWASP compliance check\\
+\hline
+\
+\end{longtblr}
+
+
+% references
+% uncomment the following 3 lines if you have references
+%\renewcommand{\bibname}{\section{References}}
+%\bibliography{your-bib-filename-without-dot-bib}
+%\bibliographystyle{acm}
+
+\end{document}
