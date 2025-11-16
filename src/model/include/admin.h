@@ -5,10 +5,10 @@
 #include "enumRole.h"
 #include "user.h"
 
-class Admin : User {
+class Admin : public User {
 public:
     Admin() = delete;
-    Admin(const std::string&, const std::string&, const std::string&);
+    Admin(const std::string&, const std::string&, const std::string&, Role&);
 
     void assignCertification(User&, std::shared_ptr<Certification>);
     void removeCertification(User&, const std::string&);
