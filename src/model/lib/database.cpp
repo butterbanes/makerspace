@@ -6,8 +6,11 @@
 #include "../include/user.h"
 
 namespace {
+// Enable foreign key constraints to prevent orphaned/invalid references between tables
 constexpr const char* kForeignKeysOn = "PRAGMA foreign_keys = ON;";
+// Use Write-Ahead Logging for better concurrency (multiple readers + one writer)
 constexpr const char* kJournalWal = "PRAGMA journal_mode = WAL;";
+// Balance between performance and safety - sync at checkpoints instead of every write
 constexpr const char* kSyncNormal = "PRAGMA synchronous = NORMAL;";
 } // namespace
 
