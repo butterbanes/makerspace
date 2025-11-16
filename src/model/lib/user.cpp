@@ -1,11 +1,8 @@
 #include "../include/user.h"
 
-User::User(const std::string& id, const std::string& name, const std::string& email, Role role = Role::Member)
+User::User(const std::string& id, const std::string& name, const std::string& email, Role role)
+    : id(id), name(name), email(email), role(role)
 {
-    this->id = id;
-    this->name = name;
-    this->email = email;
-    this->role = role;
 }
 
 const std::string& User::getId() const
@@ -30,11 +27,7 @@ const std::string& User::getPassword() const
 
 const bool User::isAdmin() const
 {
-    if (this->role == Role::Admin)
-    {
-        return true;
-    }
-    return false;
+    return (this->role == Role::Admin);
 }
 
 const std::vector<std::shared_ptr<Certification>>& User::getCertifications() const
@@ -68,14 +61,13 @@ void User::removeCertification(const std::string& certId)
     {
         if ((*it)->getId() == certId)
         {
-            it = this->certifications.erase(it);  // erase returns next valid iterator
+            it = this->certifications.erase(it);
         }
         else
         {
-            ++it;  // only increment if we didn't erase
+            ++it;
         }
     }
-
 }
 
 bool User::hasCertification(const std::string& certId) const
@@ -87,7 +79,6 @@ bool User::hasCertification(const std::string& certId) const
             return true;
         }
     }
-
     return false;
 }
 

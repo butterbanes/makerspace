@@ -2,6 +2,9 @@
 
 #include <Wt/Dbo/SqlConnection.h>
 
+#include "../include/certification.h"
+#include "../include/user.h"
+
 namespace {
 constexpr const char* kForeignKeysOn = "PRAGMA foreign_keys = ON;";
 constexpr const char* kJournalWal = "PRAGMA journal_mode = WAL;";
@@ -30,6 +33,10 @@ Wt::Dbo::Session& Database::session()
 
 void Database::createTables()
 {
+    // Register entity mappings before creating tables
+    dboSession.mapClass<User>("users");
+    dboSession.mapClass<Certification>("certifications");
+    
     dboSession.createTables();
 }
 

@@ -8,6 +8,9 @@
 
 class Certification {
 public:
+    // Default constructor for Wt::Dbo's which run "SELECT * FROM certifications"
+    Certification() = default;
+    
     Certification(const std::string&, const std::string&, const std::string&);
 
     const std::string& getId() const;

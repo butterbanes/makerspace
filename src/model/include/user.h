@@ -14,7 +14,8 @@
 
 class User {
 public:
-    User() = delete;
+    // Default constructor for Wt::Dbo's which run "SELECT * FROM users"
+    User() = default;
 
     User(const std::string&, const std::string&, const std::string&, Role);
 

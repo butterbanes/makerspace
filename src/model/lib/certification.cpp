@@ -1,5 +1,5 @@
 #include "../include/certification.h"
-
+/* RN certifcations are just stored in memory. NOT in database. */
 Certification::Certification(const std::string& id, const std::string& name, const std::string& machineName)
 {
     /* TODO: Implement string checking for provided args*/

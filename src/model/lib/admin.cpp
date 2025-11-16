@@ -27,28 +27,26 @@ void Admin::removeCertification(User& user, const std::string& certId)
 
 dbo::collection<dbo::ptr<User>> Admin::listAllUsers() const
 {
+    // Note: Caller must wrap iteration in a transaction
     return dboSession.find<User>();
 }
 
 dbo::collection<dbo::ptr<Certification>> Admin::listAllCertifications() const
 {
+    // Note: Caller must wrap iteration in a transaction
     return dboSession.find<Certification>();
 }
 
 dbo::ptr<User> Admin::findUserById(const std::string& id) const
 {
     dbo::Transaction transaction(dboSession);
-    dbo::ptr<User> user = dboSession.find<User>().where("id = ?").bind(id);
-    transaction.commit();
-    return user;
+    return dboSession.find<User>().where("id = ?").bind(id).resultValue();
 }
 
 dbo::ptr<Certification> Admin::findCertificationById(const std::string& certId) const
 {
     dbo::Transaction transaction(dboSession);
-    dbo::ptr<Certification> cert = dboSession.find<Certification>().where("id = ?").bind(certId);
-    transaction.commit();
-    return cert;
+    return dboSession.find<Certification>().where("id = ?").bind(certId).resultValue();
 }
 
 dbo::collection<dbo::ptr<User>> Admin::searchUsers(const std::string& query) const
