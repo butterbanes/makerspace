@@ -40,7 +40,7 @@ public:
     void persist(Action& a);
 
 private:
-    friend class Wt::Dbo::access;
+    friend struct Wt::Dbo::dbo_traits<User>;
 
     std::string id;
     std::string name;
@@ -58,11 +58,12 @@ template<>
 struct dbo_traits<User> : public dbo_default_traits {
     typedef std::string IdType;
 
-    // UUIDs are provided by the app, so no auto increment/generator.
-    static const bool usesSurrogateId = false;
-    static const bool useIdGenerator = false;
-
+    // We provide IDs manually (not auto-generated)
     static IdType invalidId() { return {}; }
+    
+    // Specify that we're using a natural key (the 'id' field in the class)
+    static const char *surrogateIdField() { return nullptr; }
+    
     // Physical table backing this entity.
     static const char* tableName() { return "users"; }
 };

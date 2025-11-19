@@ -36,7 +36,7 @@ public:
         const std::string&);
 
 private:
-    mutable Wt::Dbo::Session& dboSession;
+    Wt::Dbo::Session& dboSession;
 
     std::string generateUID();
     std::string generateCID();

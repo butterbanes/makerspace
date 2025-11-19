@@ -5,28 +5,23 @@
 #include "../include/certification.h"
 #include "../include/user.h"
 
-namespace {
-// Enable foreign key constraints to prevent orphaned/invalid references between tables
-constexpr const char* kForeignKeysOn = "PRAGMA foreign_keys = ON;";
-// Use Write-Ahead Logging for better concurrency (multiple readers + one writer)
-constexpr const char* kJournalWal = "PRAGMA journal_mode = WAL;";
-// Balance between performance and safety - sync at checkpoints instead of every write
-constexpr const char* kSyncNormal = "PRAGMA synchronous = NORMAL;";
-} // namespace
-
 Database::Database(const std::string& sqliteFile)
 {
-    sqliteBackend = std::make_unique<Wt::Dbo::backend::Sqlite3>(sqliteFile);
-
+    auto backend = std::make_unique<Wt::Dbo::backend::Sqlite3>(sqliteFile);
+    
     // Store ISO8601 timestamps as text for portability/debuggability.
-    sqliteBackend->setDateTimeStorage(Wt::Dbo::SqlDateTimeType::Date,
-                                      Wt::Dbo::backend::Sqlite3::DateTimeStorage::Iso8601AsText);
-    sqliteBackend->setDateTimeStorage(Wt::Dbo::SqlDateTimeType::DateTime,
-                                      Wt::Dbo::backend::Sqlite3::DateTimeStorage::Iso8601AsText);
+    backend->setDateTimeStorage(Wt::Dbo::SqlDateTimeType::Date,
+                                Wt::Dbo::backend::DateTimeStorage::ISO8601AsText);
+    backend->setDateTimeStorage(Wt::Dbo::SqlDateTimeType::DateTime,
+                                Wt::Dbo::backend::DateTimeStorage::ISO8601AsText);
 
-    dboSession.setConnection(*sqliteBackend);
+    // Execute PRAGMAs directly on the connection (before any transactions)
+    backend->executeSql("PRAGMA foreign_keys = ON");
+    backend->executeSql("PRAGMA journal_mode = WAL");
+    backend->executeSql("PRAGMA synchronous = NORMAL");
 
-    configureBackend();
+    sqliteBackend = backend.get();
+    dboSession.setConnection(std::move(backend));
 }
 
 Wt::Dbo::Session& Database::session()
@@ -46,12 +41,5 @@ void Database::createTables()
 void Database::dropTables()
 {
     dboSession.dropTables();
-}
-
-void Database::configureBackend()
-{
-    dboSession.execute(kForeignKeysOn);
-    dboSession.execute(kJournalWal);
-    dboSession.execute(kSyncNormal);
 }
 

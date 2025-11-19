@@ -24,7 +24,7 @@ public:
     void persist(Action& a);
 
 private:
-    friend class Wt::Dbo::access;
+    friend struct Wt::Dbo::dbo_traits<Certification>;
 
     std::string id;
     std::string name;
@@ -37,13 +37,14 @@ namespace Dbo {
 // Traits inform Wt::Dbo how this class maps to a table and which ID strategy it uses.
 template<>
 struct dbo_traits<Certification> : public dbo_default_traits {
-    // Persisted as UUID strings; we supply IDs manually so no surrogate/generator.
     typedef std::string IdType;
 
-    static const bool usesSurrogateId = false;
-    static const bool useIdGenerator = false;
-
+    // We provide IDs manually (not auto-generated)
     static IdType invalidId() { return {}; }
+    
+    // Specify that we're using a natural key (the 'id' field in the class)
+    static const char *surrogateIdField() { return nullptr; }
+    
     // Physical table backing this entity.
     static const char* tableName() { return "certifications"; }
 };

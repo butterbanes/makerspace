@@ -24,9 +24,7 @@ public:
     void dropTables();
 
 private:
-    void configureBackend();
-
-    std::unique_ptr<Wt::Dbo::backend::Sqlite3> sqliteBackend;
+    Wt::Dbo::backend::Sqlite3* sqliteBackend;
     Wt::Dbo::Session dboSession;
 };
 
