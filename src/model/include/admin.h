@@ -1,6 +1,12 @@
 #ifndef ADMIN_H
 #define ADMIN_H
 
+#include <memory>
+#include <vector>
+
+#include <Wt/Dbo/Dbo.h>
+#include <Wt/Dbo/Session.h>
+
 #include "certification.h"
 #include "enumRole.h"
 #include "user.h"
@@ -8,30 +14,30 @@
 class Admin : User {
 public:
     Admin() = delete;
-    Admin(const std::string&, const std::string&, const std::string&);
+    Admin(const std::string&, const std::string&, const std::string&, Wt::Dbo::Session&);
 
     void assignCertification(User&, std::shared_ptr<Certification>);
     void removeCertification(User&, const std::string&);
 
-    std::vector<std::shared_ptr<User>> listAllUsers() const;
-    std::vector<std::shared_ptr<Certification>> listAllCertifications() const;
+    Wt::Dbo::collection<Wt::Dbo::ptr<User>> listAllUsers() const;
+    Wt::Dbo::collection<Wt::Dbo::ptr<Certification>> listAllCertifications() const;
 
-    std::shared_ptr<User> findUserById(const std::string&) const;
-    std::shared_ptr<Certification> findCertificationById(const std::string&) const;
+    Wt::Dbo::ptr<User> findUserById(const std::string&) const;
+    Wt::Dbo::ptr<Certification> findCertificationById(const std::string&) const;
 
-    std::vector<std::shared_ptr<User>> searchUsers(const std::string&) const;
+    Wt::Dbo::collection<Wt::Dbo::ptr<User>> searchUsers(const std::string&) const;
 
-    std::shared_ptr<User> createUser(
+    Wt::Dbo::ptr<User> createUser(
         const std::string&,
         const std::string&,
         Role);
-    std::shared_ptr<Certification> createCertification(
+    Wt::Dbo::ptr<Certification> createCertification(
         const std::string&,
         const std::string&);
 
 private:
-    std::vector<std::shared_ptr<User>> users;
-    std::vector<std::shared_ptr<Certification>> certifications;
+    Wt::Dbo::Session& dboSession;
+
     std::string generateUID();
     std::string generateCID();
 };
