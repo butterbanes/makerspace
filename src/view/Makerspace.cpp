@@ -7,7 +7,6 @@
 #include <Wt/WText.h>
 
 #include "Makerspace.h"
-#include "userView.h"
 //#include "signInView.h"
 //I refurbished the whole thing
 
@@ -58,12 +57,12 @@ MakerSpace::MakerSpace(const Wt::WEnvironment& env)
         });
 
 	footerContainer();
-
 };
 
 void MakerSpace::headerContainer() 
 {
 	auto header = std::make_unique<Wt::WContainerWidget>();
+	header->setId("headerContainerId");
 	header->addStyleClass("header");
 	header->addWidget(std::make_unique<Wt::WText>("<h1>" + webName + "</h1>"));
 	root()->addWidget(std::move(header));
@@ -73,6 +72,7 @@ void MakerSpace::headerContainer()
 void MakerSpace::footerContainer() 
 {
 	auto footer = std::make_unique<Wt::WContainerWidget>();
+	footer->setId("footerContainerId");
 	footer->addStyleClass("footer");
 	footer->addWidget(std::make_unique<Wt::WText>("Developed with C++/Wt"));
 	root()->addWidget(std::move(footer));

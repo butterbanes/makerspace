@@ -8,28 +8,29 @@
 #include <Wt/WString.h>
 #include <string>
 
+#include "view/userView.h"
+
 #ifndef MS_H
 #define MS_H
 
 class MakerSpace : public Wt::WApplication
 {
     public:
-        MakerSpace() = delete;
-        MakerSpace(const Wt::WEnvironment& env);
-    private:
+    MakerSpace() = delete;
+    MakerSpace(const Wt::WEnvironment& env);
 	//void navigationContainer();
 	void headerContainer();
 	void footerContainer();
-        //void onInternalPathChange();
-
-        void showAdminView();
-        void showUserView();
+    //void onInternalPathChange();
+    void showAdminView();
+    void showUserView();
         
-        Wt::WLineEdit*          name;
-        Wt::WLineEdit*          password;
+    Wt::WLineEdit*          name;
+    Wt::WLineEdit*          password;
 	Wt::WContainerWidget*   content;
 	std::string             webName;
 
+	//private:
 };
 
 #endif
