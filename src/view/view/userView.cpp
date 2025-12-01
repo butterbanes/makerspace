@@ -13,11 +13,13 @@ UserView::UserView(bool status)/*const Wt::WEnvironment& env)
 
     addWidget(std::make_unique<Wt::WBreak>());
 
-    auto container = std::make_unique<Wt::WContainerWidget>();
+	// Added container as a widget for testing; please remove if not intended.
+    auto container = addWidget(std::make_unique<Wt::WContainerWidget>());
 //    container->addWidget(std::make_unique<Wt::WText>("Equiptment Certified to Operate"));
+
+	container->setId("containerId");
     container->addNew<Wt::WText>("Equipment Certified to Operate: \n");
     
-
         //userCert_ = currUser_->getCertifications();//are they -> or .
 /*    for (size_t i = 0; i < userCert_.size(); i++)
     {
