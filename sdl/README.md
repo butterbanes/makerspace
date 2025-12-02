@@ -2,12 +2,12 @@
 
 The SDL contains all of the project's documentation including the following:
 
-* Team meeting minutes
+* [Team meeting minutes](./TMM/)
 * Team work logs
 * [Software Requirements Specification (SRS)](./SRS/Makerspace_SRS.pdf)
 * Software Development Management Plan (SDMP)
-* Code Style Guide
-* Secure Coding Guide
+* [Code Style Guide](code_style_guide.md)
+* [Secure Coding Guide](secure_coding_guide.md)
 * Configuration Management Plan (CM Plan)
 * Software Quality Assurance Plan (SQAP)
 * [Software Design Document (SDD)](./SDD/Makerspace_SDD.pdf)
