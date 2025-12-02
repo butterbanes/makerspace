@@ -1,4 +1,4 @@
-## 📋 Requirements Verification Matrix
+## Requirements Verification Matrix
 
 | Req. ID | Design Comp. | Methods Attributes | Verification Method |
 | :---: | :---: | :--- | :--- |
