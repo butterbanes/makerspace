@@ -1,8 +1,10 @@
 #include "../include/user.h"
 
 User::User(const std::string& id, const std::string& name, const std::string& email, Role role)
-    : id(id), name(name), email(email), role(role)
+    : id(id), name(name), email(email)
 {
+	role = Role::Member;
+    this->role = role;
 }
 
 const std::string& User::getId() const
