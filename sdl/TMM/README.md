@@ -20,6 +20,6 @@
 
 ## Virtual View Team Meetings
 * [Meeting 1](<View Team Meeting Minutes - MMST.pdf>)
-* [Meeting 1](<View Team Meeting Minutes Two - MMST.pdf>)
+* [Meeting 2](<View Team Meeting Minutes Two - MMST.pdf>)
 
 [Back](../README.md)
