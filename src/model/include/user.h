@@ -47,7 +47,9 @@ private:
     std::string email;
     std::string passwordHash;
     std::vector<std::shared_ptr<Certification>> certifications;
-    Role role;
+
+protected:
+	Role role;
 };
 
 namespace Wt {

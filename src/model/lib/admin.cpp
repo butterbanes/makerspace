@@ -6,11 +6,12 @@
 
 namespace dbo = Wt::Dbo;
 
-Admin::Admin(const std::string& id, const std::string& name, const std::string& email, dbo::Session& session)
-    : User(id, name, email, Role::Admin)
+Admin::Admin(const std::string& id, const std::string& name, const std::string& email, Role& role, dbo::Session& session)
+    : User(id, name, email, role)
     , dboSession(session)
 {
-    // intentionally left empty
+	role = Role::Admin;
+	this->role = role;
 }
 
 void Admin::assignCertification(User& user, std::shared_ptr<Certification> cert)
