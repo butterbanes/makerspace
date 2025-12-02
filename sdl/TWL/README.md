@@ -13,3 +13,5 @@
 * Kori Gray's Work Log
 * Jackson Ferrigno's Work Log
 * Ethan Smith's Work Log
+
+[Back](../README.md)

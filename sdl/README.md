@@ -25,4 +25,4 @@ Change request documents should contain links (issue number) to the change reque
 
 Test results should contain links (issue number) to any relevant issues (test failures, peer reviews, etc.) as well as the names of the testers.
 
-[Back](README.md)
+[Back](../README.md)
