@@ -2,20 +2,20 @@
 
 The SDL contains all of the project's documentation including the following:
 
-* Team meeting minutes
-* Team work logs
-* [Software Requirements Specification (SRS)](./SRS/Makerspace_SRS.pdf)
+* [Team meeting minutes](./TMM/)
+* [Team work logs](./TWL/)
+* [Software Requirements Specification (SRS)](./SRS/)
 * Software Development Management Plan (SDMP)
-* Code Style Guide
-* Secure Coding Guide
+* [Code Style Guide](code_style_guide.md)
+* [Secure Coding Guide](secure_coding_guide.md)
 * Configuration Management Plan (CM Plan)
 * Software Quality Assurance Plan (SQAP)
-* [Software Design Document (SDD)](./SDD/Makerspace_SDD.pdf)
-* Change requests
-* Requirements Traceability Verification Matrix (RTVM)
+* [Software Design Document (SDD)](./SDD/)
+* Change requests (maybe needs added?)
+* Requirements Traceability Verification Matrix (RTVM) (needs added)
 * Test Plan
-* Test results for every formal test (peer review tests, unit tests, integration tests, acceptance tests)
-* Software User Manual
+* [Test results for every formal test (peer review tests, unit tests, integration tests, acceptance tests)](../tests/)
+* Software User Manual (needs added)
 
 As these documents are created, link them with markdown. For entries in the above list that are multiple documents, create an appropriately named folder and link it. Every created folder should contain a `README.md` that links all the documents inside the folder.
 
@@ -25,4 +25,4 @@ Change request documents should contain links (issue number) to the change reque
 
 Test results should contain links (issue number) to any relevant issues (test failures, peer reviews, etc.) as well as the names of the testers.
 
-[Back](README.md)
+[Back](../README.md)
