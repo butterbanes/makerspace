@@ -37,4 +37,4 @@
 **/obj
 .vscode/
 .clangd
-compile_commands.json
+compile_commands.jsonsrc/view/Test/adminpage_unit_tests.cpp

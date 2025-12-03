@@ -32,7 +32,7 @@ const std::string& User::getPassword() const
     return this->passwordHash;
 }
 
-const bool User::isAdmin() const
+bool User::isAdmin() const
 {
     return (this->role == Role::Admin);
 }

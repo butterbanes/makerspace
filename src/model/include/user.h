@@ -24,7 +24,7 @@ public:
     const std::string& getName() const;
     const std::string& getEmail() const;
     const std::string& getPassword() const;
-    const bool isAdmin() const;
+    bool isAdmin() const;
     const Wt::Dbo::collection<Wt::Dbo::ptr<Certification>>& getCertifications() const;
 
     void setName(const std::string&);
