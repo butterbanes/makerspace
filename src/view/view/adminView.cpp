@@ -267,7 +267,7 @@ void AdminView::showCertificationDialog(const std::string& userId, const std::st
     closeBtn->setStyleClass("btn btn-secondary");
     closeBtn->clicked().connect(certDialog_, &Wt::WDialog::accept);
 
-    certDialog_->finished().connect([this, userId](Wt::DialogCode code) {
+    certDialog_->finished().connect([this, userId](Wt::DialogCode) {
         if (certDialog_) {
             removeChild(certDialog_);
             certDialog_ = nullptr;
