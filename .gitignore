@@ -38,3 +38,4 @@
 .vscode/
 .clangd
 compile_commands.jsonsrc/view/Test/adminpage_unit_tests.cpp
+tests/unit_tests/view_unit_tests/adminview_tests
