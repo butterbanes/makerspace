@@ -21,7 +21,8 @@
 *.la
 *.a
 *.lib
-
+*.ilk
+*.pdb
 # Executables
 *.exe
 *.out
@@ -35,3 +36,5 @@
 # Build folder
 **/obj
 .vscode/
+.clangd
+compile_commands.json

@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 
-#include "../../../src/model/include/admin.h"
+#include "admin.h"
 
 int main(int argc, char** argv)
 {

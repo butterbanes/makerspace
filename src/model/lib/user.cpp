@@ -1,10 +1,15 @@
 #include "../include/user.h"
 
 User::User(const std::string& id, const std::string& name, const std::string& email, Role role)
-    : id(id), name(name), email(email)
+    : id(id)
+    , name(name)
+    , email(email)
 {
-	role = Role::Member;
-    this->role = role;
+    if (role == Role::Admin) {
+        this->role = Role::Admin;
+    } else {
+        this->role = Role::Member;
+    }
 }
 
 const std::string& User::getId() const
@@ -32,7 +37,7 @@ const bool User::isAdmin() const
     return (this->role == Role::Admin);
 }
 
-const std::vector<std::shared_ptr<Certification>>& User::getCertifications() const
+const Wt::Dbo::collection<Wt::Dbo::ptr<Certification>>& User::getCertifications() const
 {
     return this->certifications;
 }
@@ -52,32 +57,25 @@ void User::setPassword(const std::string& passwordHash)
     this->passwordHash = passwordHash;
 }
 
-void User::addCertification(std::shared_ptr<Certification> cert)
+void User::addCertification(Wt::Dbo::ptr<Certification> cert)
 {
-    this->certifications.push_back(cert);
+    this->certifications.insert(cert);
 }
 
 void User::removeCertification(const std::string& certId)
 {
-    for (auto it = this->certifications.begin(); it != this->certifications.end(); )
-    {
-        if ((*it)->getId() == certId)
-        {
-            it = this->certifications.erase(it);
-        }
-        else
-        {
-            ++it;
+    for (auto it = this->certifications.begin(); it != this->certifications.end(); ++it) {
+        if ((*it)->getId() == certId) {
+            this->certifications.erase(*it);
+            break;
         }
     }
 }
 
 bool User::hasCertification(const std::string& certId) const
 {
-    for(auto it : this->certifications)
-    {
-        if (it->getId() == certId)
-        {
+    for (auto it : this->certifications) {
+        if (it->getId() == certId) {
             return true;
         }
     }

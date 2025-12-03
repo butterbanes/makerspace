@@ -1,216 +1,375 @@
 #include <gtest/gtest.h>
 
-#include "../../../src/model/include/user.h"
+#include "certification.h"
+#include "database.h"
+#include "user.h"
+
+#include <Wt/Auth/Dbo/AuthInfo.h>
+#include <Wt/Dbo/Session.h>
+#include <Wt/Dbo/Transaction.h>
+#include <Wt/Dbo/backend/Sqlite3.h>
+#include <Wt/Dbo/ptr.h>
 
 namespace {
 
-const std::string id = "1234";
-const std::string name = "Bob Jones";
-const std::string email = "bj5@gmail.com";
-Role role;
+class UserTest : public ::testing::Test {
+protected:
+    void SetUp() override
+    {
+    }
 
-TEST(User, ParameterizedConstructor)
+    const std::string userId = "user123";
+    const std::string userName = "Alice Smith";
+    const std::string userEmail = "alice@example.com";
+    Role memberRole = Role::Member;
+    Role adminRole = Role::Admin;
+};
+
+TEST_F(UserTest, ParameterizedConstructor)
 {
-    const User bob(id, name, email, role);
-    const std::string bobId = bob.getId();
-    const std::string bobName = bob.getName();
-    const std::string bobEmail = bob.getEmail();
-    bool isBobAdmin = bob.isAdmin();
+    User user(userId, userName, userEmail, memberRole);
 
-    EXPECT_EQ(id, bobId);
-    EXPECT_EQ(name, bobName);
-    EXPECT_EQ(email, bobEmail);
-    EXPECT_EQ(false, isBobAdmin);
+    EXPECT_EQ(userId, user.getId());
+    EXPECT_EQ(userName, user.getName());
+    EXPECT_EQ(userEmail, user.getEmail());
+    EXPECT_FALSE(user.isAdmin());
 }
 
-TEST(User, GetID)
+TEST_F(UserTest, DefaultConstructor)
 {
-    const User bob(id, name, email, role);
-    const std::string bobId = bob.getId();
-
-    EXPECT_EQ(id, bobId);
+    User user;
+    EXPECT_EQ("", user.getId());
+    EXPECT_EQ("", user.getName());
+    EXPECT_EQ("", user.getEmail());
 }
 
-TEST(User, GetName)
+TEST_F(UserTest, GettersWork)
 {
-    const User bob(id, name, email, role);
-    const std::string bobName = bob.getName();
+    User user(userId, userName, userEmail, memberRole);
 
-    EXPECT_EQ(name, bobName);
+    EXPECT_EQ(userId, user.getId());
+    EXPECT_EQ(userName, user.getName());
+    EXPECT_EQ(userEmail, user.getEmail());
 }
 
-TEST(User, GetEmail)
+TEST_F(UserTest, AdminRoleRecognition)
 {
-    const User bob(id, name, email, role);
-    const std::string bobEmail = bob.getEmail();
+    User memberUser(userId, userName, userEmail, memberRole);
+    User adminUser("admin456", "Admin User", "admin@example.com", adminRole);
 
-    EXPECT_EQ(email, bobEmail);
+    EXPECT_FALSE(memberUser.isAdmin());
+    EXPECT_TRUE(adminUser.isAdmin());
 }
 
-TEST(User, GetPassword)
+TEST_F(UserTest, PasswordManagement)
 {
-    User bob(id, name, email, role);
-    const std::string password = "fdafsdj8*";
-    bob.setPassword(password);
+    User user(userId, userName, userEmail, memberRole);
+    const std::string password = "securePassword123!";
 
-    const std::string bobPassword = bob.getPassword();
-
-    EXPECT_EQ(password, bobPassword);
+    user.setPassword(password);
+    EXPECT_EQ(password, user.getPassword());
 }
 
-TEST(User, IsAdmin)
+TEST_F(UserTest, SettersWork)
 {
-    User bob(id, name, email, role);
-    bool isBobAdmin = bob.isAdmin();
+    User user(userId, userName, userEmail, memberRole);
 
-    EXPECT_EQ(false, isBobAdmin);
+    const std::string newName = "Updated Name";
+    const std::string newEmail = "updated@example.com";
+    const std::string newPassword = "newPassword456!";
+
+    user.setName(newName);
+    user.setEmail(newEmail);
+    user.setPassword(newPassword);
+
+    EXPECT_EQ(newName, user.getName());
+    EXPECT_EQ(newEmail, user.getEmail());
+    EXPECT_EQ(newPassword, user.getPassword());
 }
 
-TEST(User, GetCertifications)
+TEST_F(UserTest, EdgeCaseHandling)
 {
-    User bob(id, name, email, role);
+    User user("", "", "", memberRole);
 
-    std::shared_ptr<Certification> cert1 = std::make_shared<Certification>("23",
-        "Sewing Machine Certification", "Sewing Machine");
+    EXPECT_EQ("", user.getId());
+    EXPECT_EQ("", user.getName());
+    EXPECT_EQ("", user.getEmail());
 
-    std::shared_ptr<Certification> cert2 = std::make_shared<Certification>("24",
-        "Bulldozer Certification", "Bulldozer");
+    user.setName("Valid Name");
+    user.setEmail("valid@example.com");
+    user.setPassword("password123");
 
-    std::vector<std::shared_ptr<Certification>> certifications;
-    certifications.push_back(cert1);
-    certifications.push_back(cert2);
-
-    bob.addCertification(cert1);
-    bob.addCertification(cert2);
-
-    const std::vector<std::shared_ptr<Certification>> bobCerts = bob.getCertifications();
-
-    EXPECT_EQ(certifications, bobCerts);
+    EXPECT_EQ("Valid Name", user.getName());
+    EXPECT_EQ("valid@example.com", user.getEmail());
+    EXPECT_EQ("password123", user.getPassword());
 }
 
-TEST(User, SetName)
+TEST_F(UserTest, LongStrings)
 {
-    User bob(id, name, email, role);
-    const std::string diffName = "Diana";
+    const std::string longId = std::string(100, 'a');
+    const std::string longName = std::string(200, 'b');
+    const std::string longEmail = std::string(150, 'c') + "@example.com";
 
-    bob.setName(diffName);
+    User user(longId, longName, longEmail, memberRole);
 
-    const std::string bobName = bob.getName();
-
-    EXPECT_EQ(diffName, bobName);
+    EXPECT_EQ(longId, user.getId());
+    EXPECT_EQ(longName, user.getName());
+    EXPECT_EQ(longEmail, user.getEmail());
 }
 
-TEST(User, SetEmail)
+TEST_F(UserTest, SpecialCharacters)
 {
-    User bob(id, name, email, role);
-    const std::string diffEmail = "diana2@gmail.com";
+    const std::string specialId = "user-123_@#$%";
+    const std::string specialName = "User & Name (Advanced)";
+    const std::string specialEmail = "user+test@example.com";
 
-    bob.setEmail(diffEmail);
+    User user(specialId, specialName, specialEmail, memberRole);
 
-    const std::string bobEmail = bob.getEmail();
-
-    EXPECT_EQ(diffEmail, bobEmail);
+    EXPECT_EQ(specialId, user.getId());
+    EXPECT_EQ(specialName, user.getName());
+    EXPECT_EQ(specialEmail, user.getEmail());
 }
 
-TEST(User, SetPassword)
+TEST_F(UserTest, SetNameMultipleTimes)
 {
-    User bob(id, name, email, role);
-    const std::string password = "8907!";
+    User user(userId, userName, userEmail, memberRole);
 
-    bob.setPassword(password);
+    user.setName("First Name");
+    EXPECT_EQ("First Name", user.getName());
 
-    const std::string bobPassword = bob.getPassword();
+    user.setName("Second Name");
+    EXPECT_EQ("Second Name", user.getName());
 
-    EXPECT_EQ(password, bobPassword);
+    user.setName("Third Name");
+    EXPECT_EQ("Third Name", user.getName());
 }
 
-TEST(User, AddCertification)
+TEST_F(UserTest, SetEmailMultipleTimes)
 {
-    User bob(id, name, email, role);
+    User user(userId, userName, userEmail, memberRole);
 
-    std::shared_ptr<Certification> cert1 = std::make_shared<Certification>("23",
-        "Sewing Machine Certification", "Sewing Machine");
+    user.setEmail("first@example.com");
+    EXPECT_EQ("first@example.com", user.getEmail());
 
-    std::shared_ptr<Certification> cert2 = std::make_shared<Certification>("24",
-        "Bulldozer Certification", "Bulldozer");
+    user.setEmail("second@example.com");
+    EXPECT_EQ("second@example.com", user.getEmail());
 
-    bob.addCertification(cert1);
-    bob.addCertification(cert2);
-
-    std::vector<std::shared_ptr<Certification>> certifications;
-    certifications.push_back(cert1);
-    certifications.push_back(cert2);
-
-    const std::vector<std::shared_ptr<Certification>> bobCerts = bob.getCertifications();
-
-    EXPECT_EQ(certifications, bobCerts);
+    user.setEmail("third@example.com");
+    EXPECT_EQ("third@example.com", user.getEmail());
 }
 
-TEST(User, RemoveCertification)
+TEST_F(UserTest, SetPasswordMultipleTimes)
 {
-    User bob(id, name, email, role);
+    User user(userId, userName, userEmail, memberRole);
 
-    std::shared_ptr<Certification> cert1 = std::make_shared<Certification>("23",
-        "Sewing Machine Certification", "Sewing Machine");
+    user.setPassword("password1");
+    EXPECT_EQ("password1", user.getPassword());
+    EXPECT_TRUE(user.verifyPassword("password1"));
 
-    std::shared_ptr<Certification> cert2 = std::make_shared<Certification>("24",
-        "Bulldozer Certification", "Bulldozer");
-
-    std::vector<std::shared_ptr<Certification>> certifications;
-    certifications.push_back(cert2);
-
-    bob.addCertification(cert1);
-    bob.addCertification(cert2);
-
-    bob.removeCertification("23");
-
-    const std::vector<std::shared_ptr<Certification>> bobCerts = bob.getCertifications();
-
-    EXPECT_EQ(certifications, bobCerts);
+    user.setPassword("password2");
+    EXPECT_EQ("password2", user.getPassword());
+    EXPECT_TRUE(user.verifyPassword("password2"));
+    EXPECT_FALSE(user.verifyPassword("password1"));
 }
 
-TEST(User, HasCertification)
+TEST_F(UserTest, UnicodeCharacters)
 {
-    User bob(id, name, email, role);
+    const std::string unicodeId = "user-测试-123";
+    const std::string unicodeName = "José García";
+    const std::string unicodeEmail = "josé@example.com";
 
-    std::shared_ptr<Certification> cert1 = std::make_shared<Certification>("23",
-        "Sewing Machine Certification", "Sewing Machine");
+    User user(unicodeId, unicodeName, unicodeEmail, memberRole);
 
-    std::shared_ptr<Certification> cert2 = std::make_shared<Certification>("24",
-        "Bulldozer Certification", "Bulldozer");
-
-    bob.addCertification(cert1);
-    bob.addCertification(cert2);
-
-    bool hasCert;
-
-    /* Testing for a true case. */
-    hasCert = bob.hasCertification("23");
-    EXPECT_EQ(true, hasCert);
-
-    /* Testing for a false case. */
-    hasCert = bob.hasCertification("5");
-    EXPECT_EQ(false, hasCert);
+    EXPECT_EQ(unicodeId, user.getId());
+    EXPECT_EQ(unicodeName, user.getName());
+    EXPECT_EQ(unicodeEmail, user.getEmail());
 }
 
-TEST(User, VerifyPassword)
+TEST_F(UserTest, VerifyPassword)
 {
-    User bob(id, name, email, role);
-    const std::string password = "12349@";
+    User user(userId, userName, userEmail, memberRole);
+    const std::string password = "securePass123!";
 
-    bob.setPassword(password);
+    user.setPassword(password);
 
-    bool correctPassword;
+    EXPECT_TRUE(user.verifyPassword(password));
+    EXPECT_FALSE(user.verifyPassword("wrongPassword"));
+}
 
-    const std::string bobPassword = bob.getPassword();
+class UserDatabaseTest : public ::testing::Test {
+protected:
+    void SetUp() override
+    {
+        database = std::make_unique<Database>(":memory:");
 
-    /* Testing for a true case. */
-    correctPassword = bob.verifyPassword(bobPassword);
-    EXPECT_EQ(true, correctPassword);
+        database->session().mapClass<User>("users");
+        database->session().mapClass<Certification>("certifications");
+        database->session().mapClass<AuthInfo>("auth_info");
+        database->session().mapClass<AuthInfo::AuthIdentityType>("auth_identity");
+        database->session().mapClass<AuthInfo::AuthTokenType>("auth_token");
 
-    /* Testing for a false case. */
-    correctPassword = bob.verifyPassword("123");
-    EXPECT_EQ(false, correctPassword);
+        database->session().createTables();
+    }
+
+    void TearDown() override
+    {
+        database.reset();
+    }
+
+    std::unique_ptr<Database> database;
+};
+
+TEST_F(UserDatabaseTest, PersistAndLoad)
+{
+    const std::string userId = "user001";
+    const std::string userName = "Test User";
+    const std::string userEmail = "test@example.com";
+    Role role = Role::Member;
+
+    Wt::Dbo::Transaction t(database->session());
+
+    auto user = database->session().add(std::make_unique<User>(userId, userName, userEmail, role));
+    t.commit();
+
+    Wt::Dbo::Transaction t2(database->session());
+    auto loadedUser = database->session().find<User>().where("id = ?").bind(userId).resultValue();
+
+    ASSERT_TRUE(loadedUser);
+    EXPECT_EQ(userId, loadedUser->getId());
+    EXPECT_EQ(userName, loadedUser->getName());
+    EXPECT_EQ(userEmail, loadedUser->getEmail());
+    EXPECT_FALSE(loadedUser->isAdmin());
+    t2.commit();
+}
+
+TEST_F(UserDatabaseTest, UpdateFields)
+{
+    const std::string userId = "user002";
+    const std::string originalName = "Original Name";
+    const std::string originalEmail = "original@example.com";
+    const std::string updatedName = "Updated Name";
+    const std::string updatedEmail = "updated@example.com";
+
+    Wt::Dbo::Transaction t(database->session());
+
+    auto user = database->session().add(std::make_unique<User>(userId, originalName, originalEmail, Role::Member));
+    t.commit();
+
+    Wt::Dbo::Transaction t2(database->session());
+    auto userToUpdate = database->session().find<User>().where("id = ?").bind(userId).resultValue();
+    ASSERT_TRUE(userToUpdate);
+
+    userToUpdate.modify()->setName(updatedName);
+    userToUpdate.modify()->setEmail(updatedEmail);
+    t2.commit();
+
+    Wt::Dbo::Transaction t3(database->session());
+    auto updatedUser = database->session().find<User>().where("id = ?").bind(userId).resultValue();
+    ASSERT_TRUE(updatedUser);
+    EXPECT_EQ(userId, updatedUser->getId());
+    EXPECT_EQ(updatedName, updatedUser->getName());
+    EXPECT_EQ(updatedEmail, updatedUser->getEmail());
+    t3.commit();
+}
+
+TEST_F(UserDatabaseTest, AdminRolePersistence)
+{
+    const std::string userId = "admin001";
+    const std::string userName = "Admin User";
+    const std::string userEmail = "admin@example.com";
+
+    Wt::Dbo::Transaction t(database->session());
+
+    auto user = database->session().add(std::make_unique<User>(userId, userName, userEmail, Role::Admin));
+    t.commit();
+
+    Wt::Dbo::Transaction t2(database->session());
+    auto loadedUser = database->session().find<User>().where("id = ?").bind(userId).resultValue();
+    ASSERT_TRUE(loadedUser);
+    EXPECT_TRUE(loadedUser->isAdmin());
+    t2.commit();
+}
+
+TEST_F(UserDatabaseTest, UserCertificationRelationship)
+{
+    const std::string userId = "user003";
+    const std::string certId = "cert001";
+
+    Wt::Dbo::Transaction t(database->session());
+
+    auto user = database->session().add(std::make_unique<User>(userId, "Test User", "test@example.com", Role::Member));
+    auto cert = database->session().add(std::make_unique<Certification>(certId, "Test Cert", "Test Machine"));
+
+    user.modify()->addCertification(cert);
+    t.commit();
+
+    Wt::Dbo::Transaction t2(database->session());
+    auto loadedUser = database->session().find<User>().where("id = ?").bind(userId).resultValue();
+    ASSERT_TRUE(loadedUser);
+
+    const auto& certs = loadedUser->getCertifications();
+    EXPECT_EQ(1U, certs.size());
+    EXPECT_TRUE(loadedUser->hasCertification(certId));
+    t2.commit();
+}
+
+TEST_F(UserDatabaseTest, RemoveCertificationFromUser)
+{
+    const std::string userId = "user004";
+    const std::string certId1 = "cert001";
+    const std::string certId2 = "cert002";
+
+    Wt::Dbo::Transaction t(database->session());
+
+    auto user = database->session().add(std::make_unique<User>(userId, "Test User", "test@example.com", Role::Member));
+    auto cert1 = database->session().add(std::make_unique<Certification>(certId1, "Cert 1", "Machine 1"));
+    auto cert2 = database->session().add(std::make_unique<Certification>(certId2, "Cert 2", "Machine 2"));
+
+    user.modify()->addCertification(cert1);
+    user.modify()->addCertification(cert2);
+    t.commit();
+
+    Wt::Dbo::Transaction t2(database->session());
+    auto userToUpdate = database->session().find<User>().where("id = ?").bind(userId).resultValue();
+    ASSERT_TRUE(userToUpdate);
+    userToUpdate.modify()->removeCertification(certId1);
+    t2.commit();
+
+    Wt::Dbo::Transaction t3(database->session());
+    auto loadedUser = database->session().find<User>().where("id = ?").bind(userId).resultValue();
+    ASSERT_TRUE(loadedUser);
+    EXPECT_EQ(1U, loadedUser->getCertifications().size());
+    EXPECT_FALSE(loadedUser->hasCertification(certId1));
+    EXPECT_TRUE(loadedUser->hasCertification(certId2));
+    t3.commit();
+}
+
+TEST_F(UserDatabaseTest, FindNonExistent)
+{
+    Wt::Dbo::Transaction t(database->session());
+    auto user = database->session().find<User>().where("id = ?").bind("non-existent").resultValue();
+    EXPECT_FALSE(user);
+    t.commit();
+}
+
+TEST_F(UserDatabaseTest, MultipleUsers)
+{
+    Wt::Dbo::Transaction t(database->session());
+
+    database->session().add(std::make_unique<User>("user1", "User One", "user1@example.com", Role::Member));
+    database->session().add(std::make_unique<User>("user2", "User Two", "user2@example.com", Role::Member));
+    database->session().add(std::make_unique<User>("user3", "User Three", "user3@example.com", Role::Admin));
+    t.commit();
+
+    Wt::Dbo::Transaction t2(database->session());
+    auto allUsers = database->session().find<User>();
+    size_t count = 0;
+    for (const auto& user : allUsers.resultList()) {
+        count++;
+        EXPECT_TRUE(user->getId() == "user1" || user->getId() == "user2" || user->getId() == "user3");
+    }
+    EXPECT_EQ(3U, count);
+    t2.commit();
 }
 
 } // namespace

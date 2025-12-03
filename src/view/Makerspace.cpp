@@ -1,81 +1,67 @@
-#include <memory>//may not need, added from PetShop
-#include <utility>//from Pet Shop, may not need
-
 #include <Wt/WAnchor.h>
 #include <Wt/WBootstrap5Theme.h>
 #include <Wt/WContainerWidget.h>
 #include <Wt/WText.h>
+#include <iostream>
 
+#include "../model/include/authSession.h"
 #include "Makerspace.h"
-//#include "signInView.h"
-//I refurbished the whole thing
+#include "authWidget.h"
+#include "registrationWidget.h"
+#include <Wt/Auth/PasswordService.h>
+#include <Wt/Auth/RegistrationModel.h>
+
+// I refurbished the whole thing
 
 using namespace Wt;
-//using namespace makerSpace;
 
 MakerSpace::MakerSpace(const Wt::WEnvironment& env)
-	: WApplication{env}, webName{"Makerspace Member Skills Tracker"}
+    : Wt::WApplication(env)
+    , content(nullptr)
+    , webName("Makerspace Member Skills Tracker")
+    , db(nullptr)
+    , authSession_(nullptr)
+    , currentUser_(nullptr)
 {
-	setTitle("MakerSpace");
-        //We could copy his .css for reference
-        //useStyleSheet(N/A);
+    initializeDatabase();
+    initializeAuth();
 
-        setCssTheme("polished");
+    setTitle("MakerSpace");
+    setCssTheme("polished");
+    useStyleSheet("makerspace.css");
 
-	// Initial title of webpage
-	headerContainer();
+    headerContainer();
 
-	root()->addWidget(std::make_unique<Wt::WBreak>());
+    root()->addWidget(std::make_unique<Wt::WBreak>());
 
-        auto contentContainer = std::make_unique<WContainerWidget>();
-        contentContainer->addStyleClass("content");
-        content = contentContainer.get();
-        root()->addWidget(std::move(contentContainer));
+    auto contentContainer = std::make_unique<WContainerWidget>();
+    contentContainer->addStyleClass("content");
+    content = contentContainer.get();
+    root()->addWidget(std::move(contentContainer));
 
+    internalPathChanged().connect(this, &MakerSpace::handleInternalPath);
 
-	// Widget to get the username
-	name = content->addWidget(std::make_unique<Wt::WLineEdit>());
+    handleInternalPath(internalPath());
 
-	content->addWidget(std::make_unique<Wt::WBreak>());
-
-	// Widget to get the password
-	password = content->addWidget(std::make_unique<Wt::WLineEdit>());
-
-	content->addWidget(std::make_unique<Wt::WBreak>());
-
-	// Login button
-	auto loginButton = content->addWidget(std::make_unique<Wt::WPushButton>("Login"));
-        loginButton->clicked().connect([=]
-        {
-                content->clear();
-                //if (authorized)
-                //{
-                //      if (admin) showAdminView();
-                //      else showUserView();
-                //}
-                showUserView();
-        });
-
-	footerContainer();
+    footerContainer();
 };
 
-void MakerSpace::headerContainer() 
+void MakerSpace::headerContainer()
 {
-	auto header = std::make_unique<Wt::WContainerWidget>();
-	header->setId("headerContainerId");
-	header->addStyleClass("header");
-	header->addWidget(std::make_unique<Wt::WText>("<h1>" + webName + "</h1>"));
-	root()->addWidget(std::move(header));
+    auto header = std::make_unique<Wt::WContainerWidget>();
+    header->setId("headerContainerId");
+    header->addStyleClass("header");
+    header->addWidget(std::make_unique<Wt::WText>("<h1>" + webName + "</h1>"));
+    root()->addWidget(std::move(header));
 }
 
-
-void MakerSpace::footerContainer() 
+void MakerSpace::footerContainer()
 {
-	auto footer = std::make_unique<Wt::WContainerWidget>();
-	footer->setId("footerContainerId");
-	footer->addStyleClass("footer");
-	footer->addWidget(std::make_unique<Wt::WText>("Developed with C++/Wt"));
-	root()->addWidget(std::move(footer));
+    auto footer = std::make_unique<Wt::WContainerWidget>();
+    footer->setId("footerContainerId");
+    footer->addStyleClass("footer");
+    footer->addWidget(std::make_unique<Wt::WText>("Developed with C++/Wt"));
+    root()->addWidget(std::move(footer));
 }
 
 /*void MakerSpace::onInternalPathChange()
@@ -96,18 +82,139 @@ void MakerSpace::footerContainer()
 
 void MakerSpace::showAdminView()
 {
-        assert(content != nullptr);
-//Kara's Page        content->addWidget(std::make_unique<adminView>());
+    assert(content != nullptr);
+    content->clear();
+
+    auto logoutButton = content->addWidget(std::make_unique<Wt::WPushButton>("Logout"));
+    logoutButton->clicked().connect(this, &MakerSpace::logout);
+    logoutButton->setStyleClass("btn btn-secondary float-right");
+
+    content->addWidget(std::make_unique<Wt::WBreak>());
+    content->addWidget(std::make_unique<Wt::WBreak>());
+
+    if (currentUser_) {
+        content->addWidget(std::make_unique<Wt::WText>("<h3>Admin Panel - Welcome, " + currentUser_->getName() + "!</h3>"));
+        content->addWidget(std::make_unique<Wt::WBreak>());
+    }
+
+    content->addWidget(std::make_unique<AdminView>(db, currentUser_));
 }
 
 void MakerSpace::showUserView()
 {
-        assert(content != nullptr);
-        content->addWidget(std::make_unique<UserView>(true));
+    assert(content != nullptr);
+    content->clear();
+
+    auto logoutButton = content->addWidget(std::make_unique<Wt::WPushButton>("Logout"));
+    logoutButton->clicked().connect(this, &MakerSpace::logout);
+    logoutButton->setStyleClass("btn btn-secondary float-right");
+
+    content->addWidget(std::make_unique<Wt::WBreak>());
+    content->addWidget(std::make_unique<Wt::WBreak>());
+
+    if (currentUser_) {
+        content->addWidget(std::make_unique<Wt::WText>("<h3>Welcome, " + currentUser_->getName() + "!</h3>"));
+        content->addWidget(std::make_unique<Wt::WBreak>());
+
+        content->addWidget(std::make_unique<UserView>(currentUser_));
+    }
 }
 
-/*void MakerSpace:: navigationCenter()
+void MakerSpace::initializeDatabase()
 {
-        auto nav = std::make_unique<WContainerWidget>();
-        nav->
-}*/
+    this->db = new Database("makerspace.db");
+
+    try {
+        db->createTables();
+    } catch (const std::exception& e) {
+        std::cerr << "Database setup: " << e.what() << std::endl;
+    }
+}
+
+void MakerSpace::initializeAuth()
+{
+    AuthSession::configureAuth();
+
+    authSession_ = new AuthSession(*db);
+
+    try {
+        authSession_->createTables();
+    } catch (const std::exception& e) {
+        std::cerr << "Auth tables setup: " << e.what() << std::endl;
+    }
+}
+void MakerSpace::handleInternalPath(const std::string& path)
+{
+    if (path == "/register") {
+        showRegistrationView();
+    } else if (path == "/login" || path == "/") {
+        showAuthenticationView();
+    } else {
+        if (authSession_ && authSession_->login().loggedIn()) {
+            if (currentUser_ && currentUser_->isAdmin()) {
+                showAdminView();
+            } else {
+                showUserView();
+            }
+        } else {
+            setInternalPath("/login", true);
+        }
+    }
+}
+
+void MakerSpace::showAuthenticationView()
+{
+    content->clear();
+
+    auto welcomeText = content->addWidget(std::make_unique<Wt::WText>("<h2>Welcome to the Makerspace</h2>"));
+    welcomeText->setStyleClass("text-center");
+
+    content->addWidget(std::make_unique<Wt::WBreak>());
+
+    if (authSession_) {
+        content->addWidget(std::make_unique<AuthWidget>(*authSession_, this));
+    }
+}
+
+void MakerSpace::showRegistrationView()
+{
+    content->clear();
+
+    auto welcomeText = content->addWidget(std::make_unique<Wt::WText>("<h2>Registration</h2>"));
+    welcomeText->setStyleClass("text-center");
+
+    content->addWidget(std::make_unique<Wt::WBreak>());
+
+    auto backLink = content->addWidget(std::make_unique<Wt::WAnchor>(Wt::WLink(Wt::LinkType::InternalPath, "/login"), "← Back to Login"));
+    backLink->setStyleClass("text-center");
+    backLink->setMargin(10, Wt::Side::Bottom);
+
+    if (authSession_) {
+        auto registrationWidget = std::make_unique<RegistrationWidget>(*authSession_, nullptr);
+        std::unique_ptr<Wt::Auth::RegistrationModel> model = std::make_unique<Wt::Auth::RegistrationModel>(
+            AuthSession::auth(), authSession_->users(), authSession_->login());
+        model->addPasswordAuth(&AuthSession::passwordAuth());
+        registrationWidget->setModel(std::move(model));
+
+        content->addWidget(std::move(registrationWidget));
+    }
+}
+void MakerSpace::onUserLoggedIn(Wt::Dbo::ptr<User> user)
+{
+    currentUser_ = user;
+
+    if (user && user->isAdmin()) {
+        showAdminView();
+    } else {
+        showUserView();
+    }
+}
+
+void MakerSpace::logout()
+{
+    if (authSession_) {
+        authSession_->login().logout();
+    }
+    currentUser_ = nullptr;
+    showAuthenticationView();
+}
