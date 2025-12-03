@@ -73,27 +73,10 @@ std::unique_ptr<Wt::WWidget> AuthWidget::createRegistrationView(const Wt::Auth::
 
 void AuthWidget::onLogin()
 {
-    std::cerr << "[AuthWidget::onLogin] ========== Login state changed ==========" << std::endl;
-    std::cerr << "[AuthWidget::onLogin] loggedIn: " << (session_.login().loggedIn() ? "true" : "false") << std::endl;
-    std::cerr << "[AuthWidget::onLogin] app_ is " << (app_ ? "valid" : "null") << std::endl;
-
     if (session_.login().loggedIn() && app_) {
-        std::cerr << "[AuthWidget::onLogin] User logged in, getting user from session" << std::endl;
-        std::cerr << "[AuthWidget::onLogin] AuthUser ID: " << session_.login().user().id() << std::endl;
-
-        // Note: session_.user() now creates its own transaction internally
-        std::cerr << "[AuthWidget::onLogin] Calling session_.user()" << std::endl;
         auto user = session_.user();
-        std::cerr << "[AuthWidget::onLogin] session_.user() returned, valid: " << (user ? "true" : "false") << std::endl;
-
         if (user) {
-            std::cerr << "[AuthWidget::onLogin] User ID: " << user->getId() << std::endl;
-            std::cerr << "[AuthWidget::onLogin] User name: " << user->getName() << std::endl;
-            std::cerr << "[AuthWidget::onLogin] Calling app_->onUserLoggedIn()" << std::endl;
             app_->onUserLoggedIn(user);
-            std::cerr << "[AuthWidget::onLogin] app_->onUserLoggedIn() completed" << std::endl;
-        } else {
-            std::cerr << "[AuthWidget::onLogin] ERROR: User is null, cannot proceed" << std::endl;
         }
     } else {
         if (!session_.login().loggedIn()) {
@@ -103,6 +86,4 @@ void AuthWidget::onLogin()
             std::cerr << "[AuthWidget::onLogin] app_ is null" << std::endl;
         }
     }
-
-    std::cerr << "[AuthWidget::onLogin] ========== End of onLogin ==========" << std::endl;
 }

@@ -1,6 +1,5 @@
 #include "userView.h"
 
-// Include model headers FIRST - user.h must come first as it defines dbo_traits
 #include "../../model/include/certification.h"
 #include "../../model/include/user.h"
 
@@ -22,14 +21,12 @@ UserView::UserView(Wt::Dbo::ptr<User> user)
 
 void UserView::displayCertifications()
 {
-    // Create a section container with admin-section styling
     auto section = addWidget(std::make_unique<Wt::WContainerWidget>());
     section->addStyleClass("admin-section");
     section->addWidget(std::make_unique<Wt::WText>("<h4>My Certifications</h4>"));
 
     section->addWidget(std::make_unique<Wt::WBreak>());
 
-    // Access the user's certifications within a transaction
     Wt::Dbo::Session* session = user_.session();
     if (!session) {
         section->addWidget(std::make_unique<Wt::WText>("<p class='text-muted'>Error: Unable to access database session.</p>"));
@@ -38,7 +35,6 @@ void UserView::displayCertifications()
 
     Wt::Dbo::Transaction t(*session);
 
-    // Get certifications collection
     const auto& certs = user_->getCertifications();
 
     if (certs.size() == 0) {
@@ -47,7 +43,6 @@ void UserView::displayCertifications()
         return;
     }
 
-    // Create a table to display certifications using Wt::WTable
     auto table = section->addWidget(std::make_unique<Wt::WTable>());
     table->setHeaderCount(1);
     table->setStyleClass("Wt-table");

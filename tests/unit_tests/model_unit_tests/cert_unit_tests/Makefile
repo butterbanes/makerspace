@@ -1,12 +1,14 @@
 # Makefile for Certification Class unit tests.
 CXX=clang++
 CXXFLAGS=-Wall -Wextra -g -std=c++17
-SRCS=main.cpp ../../../../src/model/lib/certification.cpp cert_unit_tests.cpp
+SRCS=main.cpp ../../../../src/model/lib/certification.cpp cert_unit_tests.cpp \
+	../../../../src/model/lib/database.cpp \
+	../../../../src/model/lib/user.cpp
 OBJS=${SRCS:.cpp=.o}
 GTEST_DIR = C:/Users/danie/vcpkg/installed/x64-windows
 WT_DIR = ../../../../src/libs/witty
 CXXFLAGS+= -I${GTEST_DIR}/include -I${WT_DIR}/include -I../../../../src/model/include
-LDFLAGS=-L${GTEST_DIR}/lib -lgtest -L${WT_DIR}/lib -lwtdbo
+LDFLAGS=-L${GTEST_DIR}/lib -lgtest -L${WT_DIR}/lib -lwt -lwtdbo -lwtdbosqlite3 -lwthttp -lws2_32 -lwinmm
 
 .PHONY: all clean
 

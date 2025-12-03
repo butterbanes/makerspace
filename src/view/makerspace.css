@@ -48,7 +48,6 @@
     margin: 5px 0 10px 0;
 }
 
-/* Override for registration form - better spacing and font size */
 .Wt-auth-registration .Wt-lineedit,
 .Wt-auth-registration .Wt-passwordedit,
 .Wt-auth-registration .Wt-combobox {
@@ -201,7 +200,6 @@
     min-width: 120px;
 }
 
-/* Ensure consistent spacing for all form elements */
 .Wt-form-group {
     margin-bottom: 20px;
 }
@@ -210,7 +208,6 @@
    Admin and User View Styling
    ============================================ */
 
-/* Section Containers - All boxes share the same width */
 .cert-form-container,
 .admin-section {
     background-color: #ffffff;
@@ -235,7 +232,6 @@
     border-bottom: 2px solid #3498db;
 }
 
-/* Tables - Professional Styling */
 .Wt-table {
     width: 100%;
     border-collapse: collapse;
@@ -286,7 +282,6 @@
     color: #2c3e50;
 }
 
-/* HTML Table Styling (for userView) */
 table.table {
     width: 100%;
     border-collapse: collapse;
@@ -340,7 +335,6 @@ table.table-striped tbody tr:nth-child(even):hover {
     background-color: #e9ecef;
 }
 
-/* Button Variants */
 .btn {
     display: inline-block;
     padding: 10px 20px;
@@ -421,7 +415,6 @@ table.table-striped tbody tr:nth-child(even):hover {
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
 
-/* Form field wrapper for spacing */
 .cert-form-field {
     margin-bottom: 40px;
     display: block;
@@ -434,7 +427,6 @@ table.table-striped tbody tr:nth-child(even):hover {
     margin-bottom: 30px;
 }
 
-/* Label styling within form fields */
 .cert-form-field .Wt-text {
     display: block;
     font-weight: 600;
@@ -445,7 +437,6 @@ table.table-striped tbody tr:nth-child(even):hover {
     padding: 0;
 }
 
-/* Input field styling */
 .cert-form-field .Wt-lineedit {
     width: 100% !important;
     min-width: 100%;
@@ -461,7 +452,6 @@ table.table-striped tbody tr:nth-child(even):hover {
     overflow: visible;
 }
 
-/* Ensure input fields don't have size restrictions */
 .cert-form-field .Wt-lineedit input {
     width: 100% !important;
     min-width: 100%;
@@ -474,7 +464,6 @@ table.table-striped tbody tr:nth-child(even):hover {
     box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
 }
 
-/* Button styling in admin sections */
 .admin-section .Wt-pushbutton.btn-primary {
     margin-top: 28px;
     padding: 14px 30px;
@@ -484,7 +473,6 @@ table.table-striped tbody tr:nth-child(even):hover {
     display: inline-block;
 }
 
-/* User Certification List */
 .user-cert-list {
     display: flex;
     flex-direction: column;
@@ -508,7 +496,6 @@ table.table-striped tbody tr:nth-child(even):hover {
     flex-grow: 1;
 }
 
-/* Empty State Messages */
 .text-muted {
     color: #6c757d;
     font-style: italic;
@@ -519,14 +506,12 @@ table.table-striped tbody tr:nth-child(even):hover {
     border: 1px dashed #dee2e6;
 }
 
-/* Content Layout Improvements */
 .content {
     max-width: 1200px;
     margin: 0 auto;
     padding: 30px;
 }
 
-/* Section Spacing */
 .admin-section+.admin-section {
     margin-top: 30px;
 }
@@ -541,7 +526,6 @@ table.table-striped tbody tr:nth-child(even):hover {
     overflow: hidden;
 }
 
-/* Certification Management Dialog - Fully Opaque and Distinct */
 .cert-management-dialog {
     background-color: #ffffff !important;
     opacity: 1 !important;
@@ -573,7 +557,6 @@ table.table-striped tbody tr:nth-child(even):hover {
     padding: 20px 25px !important;
 }
 
-/* Backdrop overlay for modal - make it more prominent */
 .Wt-dialog-backdrop {
     background-color: rgba(0, 0, 0, 0.75) !important;
     opacity: 1 !important;
@@ -683,17 +666,14 @@ table.table-striped tbody tr:nth-child(even):hover {
     box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
 }
 
-/* Enhanced Table Styling */
 .Wt-table tbody td {
     vertical-align: middle;
 }
 
-/* Improved Button Spacing in Tables */
 .Wt-table .btn {
     white-space: nowrap;
 }
 
-/* Responsive Design */
 @media (max-width: 768px) {
     .content {
         padding: 15px;
@@ -737,7 +717,6 @@ table.table-striped tbody tr:nth-child(even):hover {
     }
 }
 
-/* Typography Improvements */
 h3 {
     color: #2c3e50;
     font-weight: 600;
@@ -750,7 +729,6 @@ h4 {
     margin-bottom: 15px;
 }
 
-/* Badge/Role Styling */
 .role-badge {
     display: inline-block;
     padding: 4px 12px;

@@ -25,19 +25,16 @@ AdminView::AdminView(Database* db, Wt::Dbo::ptr<User> currentUser)
 {
     addWidget(std::make_unique<Wt::WBreak>());
 
-    // Create certification management section
     createCertificationForm();
 
     addWidget(std::make_unique<Wt::WBreak>());
     addWidget(std::make_unique<Wt::WBreak>());
 
-    // Display all certifications
     displayCertifications();
 
     addWidget(std::make_unique<Wt::WBreak>());
     addWidget(std::make_unique<Wt::WBreak>());
 
-    // Display all users
     displayUsers();
 }
 
@@ -48,7 +45,6 @@ void AdminView::createCertificationForm()
 
     formContainer->addWidget(std::make_unique<Wt::WText>("<h4>Create New Certification</h4>"));
 
-    // Certification Name field
     auto nameField = formContainer->addWidget(std::make_unique<Wt::WContainerWidget>());
     nameField->setStyleClass("cert-form-field");
     nameField->addWidget(std::make_unique<Wt::WText>("Certification Name:"));
@@ -57,7 +53,6 @@ void AdminView::createCertificationForm()
     nameEdit->setId("cert-name-input");
     nameEdit->setWidth(Wt::WLength(100, Wt::LengthUnit::Percentage));
 
-    // Machine Name field
     auto machineField = formContainer->addWidget(std::make_unique<Wt::WContainerWidget>());
     machineField->setStyleClass("cert-form-field");
     machineField->addWidget(std::make_unique<Wt::WText>("Machine Name:"));
@@ -66,7 +61,6 @@ void AdminView::createCertificationForm()
     machineEdit->setId("cert-machine-input");
     machineEdit->setWidth(Wt::WLength(100, Wt::LengthUnit::Percentage));
 
-    // Create button
     auto createBtn = formContainer->addWidget(std::make_unique<Wt::WPushButton>("Create Certification"));
     createBtn->setStyleClass("btn btn-primary");
     createBtn->clicked().connect([this, nameEdit, machineEdit]() {
@@ -79,28 +73,22 @@ void AdminView::createCertificationForm()
 
         Wt::Dbo::Transaction t(db_->session());
 
-        // Generate a unique ID automatically
-        // Use timestamp-based ID for uniqueness: "cert-" + timestamp in milliseconds
         auto now = std::chrono::system_clock::now();
         auto timestamp = std::chrono::duration_cast<std::chrono::milliseconds>(
             now.time_since_epoch())
                              .count();
         std::string id = "cert-" + std::to_string(timestamp);
 
-        // Ensure ID is unique (in case of collision, append a random suffix)
         while (db_->session().find<Certification>().where("id = ?").bind(id).resultValue()) {
             id = "cert-" + std::to_string(timestamp) + "-" + std::to_string(rand() % 10000);
         }
 
-        // Create new certification
         auto cert = db_->session().add(std::make_unique<Certification>(id, name, machine));
         t.commit();
 
-        // Clear form
         nameEdit->setText("");
         machineEdit->setText("");
 
-        // Refresh view
         refreshView();
     });
 }
@@ -124,7 +112,6 @@ void AdminView::displayCertifications()
         return;
     }
 
-    // Create table
     auto table = section->addWidget(std::make_unique<Wt::WTable>());
     table->setHeaderCount(1);
     table->setStyleClass("Wt-table");
@@ -171,14 +158,12 @@ void AdminView::displayUsers()
         return;
     }
 
-    // Get all certifications for the dropdown
     auto allCerts = db_->session().find<Certification>();
     std::vector<Wt::Dbo::ptr<Certification>> certList;
     for (const auto& cert : allCerts.resultList()) {
         certList.push_back(cert);
     }
 
-    // Create table for users
     auto table = section->addWidget(std::make_unique<Wt::WTable>());
     table->setHeaderCount(1);
     table->setStyleClass("Wt-table");
@@ -197,7 +182,6 @@ void AdminView::displayUsers()
         auto roleText = table->elementAt(row, 2)->addWidget(std::make_unique<Wt::WText>(roleStr));
         roleText->setStyleClass(roleClass);
 
-        // Manage Certifications button
         auto manageBtn = table->elementAt(row, 3)->addWidget(std::make_unique<Wt::WPushButton>("Manage Certifications"));
         manageBtn->setStyleClass("btn btn-primary btn-sm");
         manageBtn->setMargin(0);
@@ -211,11 +195,6 @@ void AdminView::displayUsers()
     }
 
     t.commit();
-}
-
-void AdminView::onCreateCertification()
-{
-    // Handled inline in createCertificationForm
 }
 
 void AdminView::onDeleteCertification(const std::string& certId)
@@ -246,7 +225,6 @@ void AdminView::onAddCertToUser(const std::string& userId, const std::string& ce
 
     t.commit();
 
-    // Only refresh main view if dialog is not open
     if (!certDialog_) {
         refreshView();
     }
@@ -264,7 +242,6 @@ void AdminView::onRemoveCertFromUser(const std::string& userId, const std::strin
 
     t.commit();
 
-    // Only refresh main view if dialog is not open
     if (!certDialog_) {
         refreshView();
     }
@@ -272,13 +249,11 @@ void AdminView::onRemoveCertFromUser(const std::string& userId, const std::strin
 
 void AdminView::showCertificationDialog(const std::string& userId, const std::string& userName)
 {
-    // Close existing dialog if open
     if (certDialog_) {
         certDialog_->accept();
         certDialog_ = nullptr;
     }
 
-    // Create new dialog
     certDialog_ = addChild(std::make_unique<Wt::WDialog>("Manage Certifications: " + userName));
     certDialog_->setModal(true);
     certDialog_->setResizable(true);
@@ -286,29 +261,22 @@ void AdminView::showCertificationDialog(const std::string& userId, const std::st
     certDialog_->addStyleClass("cert-management-dialog");
     certDialog_->contents()->setStyleClass("cert-dialog-content");
 
-    // Populate dialog content
     populateCertificationDialog(userId);
 
-    // Close button
     auto closeBtn = certDialog_->footer()->addWidget(std::make_unique<Wt::WPushButton>("Close"));
     closeBtn->setStyleClass("btn btn-secondary");
     closeBtn->clicked().connect(certDialog_, &Wt::WDialog::accept);
 
-    // Handle dialog close
     certDialog_->finished().connect([this, userId](Wt::DialogCode code) {
         if (certDialog_) {
             removeChild(certDialog_);
             certDialog_ = nullptr;
-            // Refresh the view to show updated certifications
             refreshView();
         }
     });
 
-    // Show dialog first
     certDialog_->show();
 
-    // Use JavaScript to apply styles directly to ensure they take effect
-    // Delay slightly to ensure DOM is ready
     std::string js = "setTimeout(function() {"
                      "var dialog = "
         + certDialog_->jsRef() + ";"
@@ -350,7 +318,6 @@ void AdminView::showCertificationDialog(const std::string& userId, const std::st
 
 void AdminView::populateCertificationDialog(const std::string& userId)
 {
-    // Clear existing dialog content before repopulating
     certDialog_->contents()->clear();
 
     Wt::Dbo::Transaction t(db_->session());
@@ -362,21 +329,18 @@ void AdminView::populateCertificationDialog(const std::string& userId)
         return;
     }
 
-    // Get all certifications
     auto allCerts = db_->session().find<Certification>();
     std::vector<Wt::Dbo::ptr<Certification>> certList;
     for (const auto& cert : allCerts.resultList()) {
         certList.push_back(cert);
     }
 
-    // Get user's current certifications
     const auto& userCerts = user->getCertifications();
     std::set<std::string> userCertIds;
     for (const auto& cert : userCerts) {
         userCertIds.insert(cert->getId());
     }
 
-    // Section: Current Certifications
     auto currentSection = certDialog_->contents()->addWidget(std::make_unique<Wt::WContainerWidget>());
     currentSection->setStyleClass("cert-dialog-section");
     currentSection->addWidget(std::make_unique<Wt::WText>("<h4>Current Certifications</h4>"));
@@ -401,7 +365,7 @@ void AdminView::populateCertificationDialog(const std::string& userId)
             std::string certId = cert->getId();
             removeBtn->clicked().connect([this, userId, certId]() {
                 onRemoveCertFromUser(userId, certId);
-                populateCertificationDialog(userId); // Refresh dialog
+                populateCertificationDialog(userId);
             });
         }
     }
@@ -409,7 +373,6 @@ void AdminView::populateCertificationDialog(const std::string& userId)
     currentSection->addWidget(std::make_unique<Wt::WBreak>());
     currentSection->addWidget(std::make_unique<Wt::WBreak>());
 
-    // Section: Add New Certification
     auto addSection = certDialog_->contents()->addWidget(std::make_unique<Wt::WContainerWidget>());
     addSection->setStyleClass("cert-dialog-section");
     addSection->addWidget(std::make_unique<Wt::WText>("<h4>Add Certification</h4>"));
@@ -417,7 +380,6 @@ void AdminView::populateCertificationDialog(const std::string& userId)
     if (certList.size() == 0) {
         addSection->addWidget(std::make_unique<Wt::WText>("<p class='text-muted'>No certifications available to add.</p>"));
     } else {
-        // Filter out certifications user already has
         std::vector<Wt::Dbo::ptr<Certification>> availableCerts;
         for (const auto& cert : certList) {
             if (userCertIds.find(cert->getId()) == userCertIds.end()) {
@@ -443,11 +405,10 @@ void AdminView::populateCertificationDialog(const std::string& userId)
             addBtn->setMargin(10, Wt::Side::Left);
             addBtn->clicked().connect([this, userId, certCombo, availableCerts]() {
                 int index = certCombo->currentIndex();
-                if (index > 0 && index <= static_cast<int>(availableCerts.size())) { // Skip "Select certification..." option and validate bounds
+                if (index > 0 && index <= static_cast<int>(availableCerts.size())) {
                     std::string certId = availableCerts[index - 1]->getId();
                     onAddCertToUser(userId, certId);
-                    // Note: Don't access certCombo after this - populateCertificationDialog will delete it
-                    populateCertificationDialog(userId); // Refresh dialog (this clears contents and rebuilds)
+                    populateCertificationDialog(userId);
                 }
             });
         }
@@ -458,7 +419,6 @@ void AdminView::populateCertificationDialog(const std::string& userId)
 
 void AdminView::refreshView()
 {
-    // Clear and rebuild the view
     clear();
 
     addWidget(std::make_unique<Wt::WBreak>());

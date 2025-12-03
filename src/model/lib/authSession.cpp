@@ -18,7 +18,6 @@
 
 using namespace Wt;
 
-// Static authentication services (shared across all sessions)
 namespace {
 Auth::AuthService myAuthService;
 Auth::PasswordService myPasswordService(myAuthService);
@@ -27,24 +26,17 @@ std::vector<std::unique_ptr<Auth::OAuthService>> myOAuthServices;
 
 void AuthSession::configureAuth()
 {
-    // Enable remember-me functionality using cookies
     myAuthService.setAuthTokensEnabled(true, "logincookie");
 
-    // Email verification settings
-    // Set to false for now - can be enabled later if needed
     myAuthService.setEmailVerificationEnabled(false);
     myAuthService.setEmailVerificationRequired(false);
 
-    // Configure password hashing with BCrypt
-    // BCrypt is a secure, adaptive hashing algorithm
     auto verifier = std::make_unique<Auth::PasswordVerifier>();
     verifier->addHashFunction(std::make_unique<Auth::BCryptHashFunction>(12));
     myPasswordService.setVerifier(std::move(verifier));
 
-    // Brute-force protection: throttle login attempts
     myPasswordService.setPasswordThrottle(std::make_unique<Auth::AuthThrottle>());
 
-    // Generate redirect endpoints for OAuth services
     for (const auto& oAuthService : myOAuthServices) {
         oAuthService->generateRedirectEndpoint();
     }
@@ -53,34 +45,25 @@ void AuthSession::configureAuth()
 AuthSession::AuthSession(Database& db)
     : database_(db)
 {
-    // Create a new connection to the same database file
-    // SQLite handles multiple connections to the same file correctly
     auto connection = std::make_unique<Dbo::backend::Sqlite3>(database_.getDatabaseFile());
 
-    // Apply same settings as Database class
     connection->setDateTimeStorage(Wt::Dbo::SqlDateTimeType::Date,
         Wt::Dbo::backend::DateTimeStorage::ISO8601AsText);
     connection->setDateTimeStorage(Wt::Dbo::SqlDateTimeType::DateTime,
         Wt::Dbo::backend::DateTimeStorage::ISO8601AsText);
 
-    // Execute PRAGMAs for consistency
     connection->executeSql("PRAGMA foreign_keys = ON");
     connection->executeSql("PRAGMA journal_mode = WAL");
     connection->executeSql("PRAGMA synchronous = NORMAL");
 
-    // Set the connection for this session
     setConnection(std::move(connection));
 
-    // Map all classes needed for table creation
-    // Note: User has relationships to both Certification and AuthInfo
     mapClass<User>("users");
     mapClass<Certification>("certifications");
     mapClass<AuthInfo>("auth_info");
     mapClass<AuthInfo::AuthIdentityType>("auth_identity");
     mapClass<AuthInfo::AuthTokenType>("auth_token");
 
-    // Create user database adapter
-    // This provides the bridge between Wt::Auth and our User model
     users_ = std::make_unique<UserDatabase>(*this);
 }
 
@@ -109,21 +92,10 @@ dbo::ptr<User> AuthSession::user() const
     std::cerr << "[AuthSession::user] Starting, loggedIn: " << (login_.loggedIn() ? "true" : "false") << std::endl;
 
     if (login_.loggedIn()) {
-        // Get the Auth::User from the login session
-        std::cerr << "[AuthSession::user] Getting authUser from login" << std::endl;
         const Auth::User& authUser = login_.user();
-        std::cerr << "[AuthSession::user] Got authUser, ID: " << authUser.id() << std::endl;
-
-        std::cerr << "[AuthSession::user] Creating transaction" << std::endl;
         Wt::Dbo::Transaction t(const_cast<AuthSession&>(*this));
-        std::cerr << "[AuthSession::user] Transaction created successfully" << std::endl;
-
-        std::cerr << "[AuthSession::user] Converting user ID to long" << std::endl;
         std::string userId = authUser.id();
         long id = std::stol(userId);
-        std::cerr << "[AuthSession::user] Converted ID: " << id << std::endl;
-
-        std::cerr << "[AuthSession::user] Finding AuthInfo by ID" << std::endl;
         AuthSession& session = const_cast<AuthSession&>(*this);
         dbo::ptr<AuthInfo> authInfo = session.find<AuthInfo>().where("id = ?").bind(id);
         std::cerr << "[AuthSession::user] AuthInfo query completed, found: " << (authInfo ? "yes" : "no") << std::endl;
@@ -134,11 +106,8 @@ dbo::ptr<User> AuthSession::user() const
             std::cerr << "[AuthSession::user] Got user from AuthInfo, valid: " << (user ? "yes" : "no") << std::endl;
 
             if (user) {
-                // Force the User object to be fully loaded within the transaction
-                // by accessing a property. This ensures the object is loaded before
-                // the transaction commits, so it can be accessed later without a transaction.
                 std::cerr << "[AuthSession::user] Loading User object within transaction" << std::endl;
-                std::string userId = user->getId(); // This forces the object to load
+                std::string userId = user->getId();
                 std::cerr << "[AuthSession::user] User object loaded, ID: " << userId << std::endl;
             }
 
@@ -154,7 +123,6 @@ dbo::ptr<User> AuthSession::user() const
         std::cerr << "[AuthSession::user] User not logged in" << std::endl;
     }
 
-    // Not logged in or user not found
     std::cerr << "[AuthSession::user] Returning null user" << std::endl;
     return dbo::ptr<User>();
 }
