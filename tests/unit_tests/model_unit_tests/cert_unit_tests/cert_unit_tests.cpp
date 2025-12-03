@@ -1,71 +1,95 @@
 #include <gtest/gtest.h>
 
-#include "../../../src/model/include/certification.h"
+#include "certification.h"
 
 namespace {
 
-const std::string id = "13";
-const std::string name = "Sewing Machine Certification";
-const std::string machineName = "Sewing Machine";
+class CertificationTest : public ::testing::Test {
+protected:
+    void SetUp() override
+    {
+        // Setup common test data
+    }
 
-TEST(Certification, ParameterizedConstructor)
+    const std::string certId = "cert123";
+    const std::string certName = "3D Printer Certification";
+    const std::string machineName = "3D Printer";
+};
+
+TEST_F(CertificationTest, ParameterizedConstructor)
 {
-    const Certification cert(id, name, machineName);
-    const std::string certId = cert.getId();
-    const std::string certName = cert.getName();
-    const std::string certMachineName = cert.getMachineName();
+    Certification cert(certId, certName, machineName);
 
-    EXPECT_EQ(id, certId);
-    EXPECT_EQ(name, certName);
-    EXPECT_EQ(machineName, certMachineName);
+    EXPECT_EQ(certId, cert.getId());
+    EXPECT_EQ(certName, cert.getName());
+    EXPECT_EQ(machineName, cert.getMachineName());
 }
 
-TEST(Certification, GetID)
+TEST_F(CertificationTest, DefaultConstructor)
 {
-    const Certification cert(id, name, machineName);
-    const std::string certId = cert.getId();
+    Certification cert;
 
-    EXPECT_EQ(id, certId);
+    // Default constructor should create valid object
+    EXPECT_EQ("", cert.getId());
+    EXPECT_EQ("", cert.getName());
+    EXPECT_EQ("", cert.getMachineName());
 }
 
-TEST(Certification, GetName)
+TEST_F(CertificationTest, GettersWork)
 {
-    const Certification cert(id, name, machineName);
-    const std::string certName = cert.getName();
+    Certification cert(certId, certName, machineName);
 
-    EXPECT_EQ(name, certName);
+    EXPECT_EQ(certId, cert.getId());
+    EXPECT_EQ(certName, cert.getName());
+    EXPECT_EQ(machineName, cert.getMachineName());
 }
 
-TEST(Certification, GetMachineName)
+TEST_F(CertificationTest, ImmutableId)
 {
-    const Certification cert(id, name, machineName);
-    const std::string certMachineName = cert.getMachineName();
+    Certification cert(certId, certName, machineName);
 
-    EXPECT_EQ(machineName, certMachineName);
+    // ID should remain constant after creation
+    EXPECT_EQ(certId, cert.getId());
+
+    // Modify other fields
+    cert.setName("New Name");
+    cert.setMachineName("New Machine");
+
+    // ID should still be the same
+    EXPECT_EQ(certId, cert.getId());
 }
 
-TEST(Certification, SetName)
+TEST_F(CertificationTest, SettersWork)
 {
-    Certification cert(id, name, machineName);
-    const std::string diffName = "Bulldozer Certification";
+    Certification cert(certId, certName, machineName);
 
-    cert.setName(diffName);
+    const std::string newName = "Advanced 3D Printer Certification";
+    const std::string newMachineName = "Advanced 3D Printer";
 
-    const std::string certName = cert.getName();
+    cert.setName(newName);
+    cert.setMachineName(newMachineName);
 
-    EXPECT_EQ(diffName, certName);
+    EXPECT_EQ(newName, cert.getName());
+    EXPECT_EQ(newMachineName, cert.getMachineName());
+    // ID should remain unchanged
+    EXPECT_EQ(certId, cert.getId());
 }
 
-TEST(Certification, SetMachineName)
+TEST_F(CertificationTest, EdgeCaseHandling)
 {
-    Certification cert(id, name, machineName);
-    const std::string diffMachineName = "Bulldozer";
+    // Test with empty strings
+    Certification cert("", "", "");
 
-    cert.setMachineName(diffMachineName);
+    EXPECT_EQ("", cert.getId());
+    EXPECT_EQ("", cert.getName());
+    EXPECT_EQ("", cert.getMachineName());
 
-    const std::string certMachineName = cert.getMachineName();
+    // Test setting to non-empty values
+    cert.setName("Valid Name");
+    cert.setMachineName("Valid Machine");
 
-    EXPECT_EQ(diffMachineName, certMachineName);
+    EXPECT_EQ("Valid Name", cert.getName());
+    EXPECT_EQ("Valid Machine", cert.getMachineName());
 }
 
 } // namespace

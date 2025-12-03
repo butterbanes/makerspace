@@ -1,216 +1,118 @@
 #include <gtest/gtest.h>
 
-#include "../../../src/model/include/user.h"
+#include "user.h"
 
 namespace {
 
-const std::string id = "1234";
-const std::string name = "Bob Jones";
-const std::string email = "bj5@gmail.com";
-Role role;
+class UserTest : public ::testing::Test {
+protected:
+    void SetUp() override
+    {
+    }
 
-TEST(User, ParameterizedConstructor)
+    const std::string userId = "user123";
+    const std::string userName = "Alice Smith";
+    const std::string userEmail = "alice@example.com";
+    Role memberRole = Role::Member;
+    Role adminRole = Role::Admin;
+};
+
+TEST_F(UserTest, ParameterizedConstructor)
 {
-    const User bob(id, name, email, role);
-    const std::string bobId = bob.getId();
-    const std::string bobName = bob.getName();
-    const std::string bobEmail = bob.getEmail();
-    bool isBobAdmin = bob.isAdmin();
+    User user(userId, userName, userEmail, memberRole);
 
-    EXPECT_EQ(id, bobId);
-    EXPECT_EQ(name, bobName);
-    EXPECT_EQ(email, bobEmail);
-    EXPECT_EQ(false, isBobAdmin);
+    EXPECT_EQ(userId, user.getId());
+    EXPECT_EQ(userName, user.getName());
+    EXPECT_EQ(userEmail, user.getEmail());
+    EXPECT_FALSE(user.isAdmin());
 }
 
-TEST(User, GetID)
+TEST_F(UserTest, DefaultConstructor)
 {
-    const User bob(id, name, email, role);
-    const std::string bobId = bob.getId();
-
-    EXPECT_EQ(id, bobId);
+    User user;
+    EXPECT_EQ("", user.getId());
+    EXPECT_EQ("", user.getName());
+    EXPECT_EQ("", user.getEmail());
 }
 
-TEST(User, GetName)
+TEST_F(UserTest, GettersWork)
 {
-    const User bob(id, name, email, role);
-    const std::string bobName = bob.getName();
+    User user(userId, userName, userEmail, memberRole);
 
-    EXPECT_EQ(name, bobName);
+    EXPECT_EQ(userId, user.getId());
+    EXPECT_EQ(userName, user.getName());
+    EXPECT_EQ(userEmail, user.getEmail());
 }
 
-TEST(User, GetEmail)
+TEST_F(UserTest, AdminRoleRecognition)
 {
-    const User bob(id, name, email, role);
-    const std::string bobEmail = bob.getEmail();
+    User memberUser(userId, userName, userEmail, memberRole);
+    User adminUser("admin456", "Admin User", "admin@example.com", adminRole);
 
-    EXPECT_EQ(email, bobEmail);
+    EXPECT_FALSE(memberUser.isAdmin());
+    EXPECT_TRUE(adminUser.isAdmin());
 }
 
-TEST(User, GetPassword)
+TEST_F(UserTest, PasswordManagement)
 {
-    User bob(id, name, email, role);
-    const std::string password = "fdafsdj8*";
-    bob.setPassword(password);
+    User user(userId, userName, userEmail, memberRole);
+    const std::string password = "securePassword123!";
 
-    const std::string bobPassword = bob.getPassword();
-
-    EXPECT_EQ(password, bobPassword);
+    user.setPassword(password);
+    EXPECT_EQ(password, user.getPassword());
 }
 
-TEST(User, IsAdmin)
+TEST_F(UserTest, SettersWork)
 {
-    User bob(id, name, email, role);
-    bool isBobAdmin = bob.isAdmin();
+    User user(userId, userName, userEmail, memberRole);
 
-    EXPECT_EQ(false, isBobAdmin);
+    const std::string newName = "Updated Name";
+    const std::string newEmail = "updated@example.com";
+    const std::string newPassword = "newPassword456!";
+
+    user.setName(newName);
+    user.setEmail(newEmail);
+    user.setPassword(newPassword);
+
+    EXPECT_EQ(newName, user.getName());
+    EXPECT_EQ(newEmail, user.getEmail());
+    EXPECT_EQ(newPassword, user.getPassword());
 }
 
-TEST(User, GetCertifications)
+TEST_F(UserTest, CertificationManagement)
 {
-    User bob(id, name, email, role);
+    User user(userId, userName, userEmail, memberRole);
 
-    std::shared_ptr<Certification> cert1 = std::make_shared<Certification>("23",
-        "Sewing Machine Certification", "Sewing Machine");
+    auto cert1 = std::make_shared<Certification>("cert001", "3D Printer Certification", "3D Printer");
+    auto cert2 = std::make_shared<Certification>("cert002", "Laser Cutter Certification", "Laser Cutter");
 
-    std::shared_ptr<Certification> cert2 = std::make_shared<Certification>("24",
-        "Bulldozer Certification", "Bulldozer");
+    EXPECT_TRUE(user.getCertifications().empty());
+    EXPECT_FALSE(user.hasCertification("cert001"));
 
-    std::vector<std::shared_ptr<Certification>> certifications;
-    certifications.push_back(cert1);
-    certifications.push_back(cert2);
+    user.addCertification(cert1);
+    EXPECT_EQ(1, user.getCertifications().size());
+    EXPECT_TRUE(user.hasCertification("cert001"));
 
-    bob.addCertification(cert1);
-    bob.addCertification(cert2);
+    user.addCertification(cert2);
+    EXPECT_EQ(2, user.getCertifications().size());
+    EXPECT_TRUE(user.hasCertification("cert001"));
+    EXPECT_TRUE(user.hasCertification("cert002"));
 
-    const std::vector<std::shared_ptr<Certification>> bobCerts = bob.getCertifications();
-
-    EXPECT_EQ(certifications, bobCerts);
+    user.removeCertification("cert001");
+    EXPECT_EQ(1, user.getCertifications().size());
+    EXPECT_FALSE(user.hasCertification("cert001"));
+    EXPECT_TRUE(user.hasCertification("cert002"));
 }
 
-TEST(User, SetName)
+TEST_F(UserTest, VerifyPassword)
 {
-    User bob(id, name, email, role);
-    const std::string diffName = "Diana";
+    User user(userId, userName, userEmail, memberRole);
+    const std::string password = "securePass123!";
 
-    bob.setName(diffName);
+    user.setPassword(password);
 
-    const std::string bobName = bob.getName();
-
-    EXPECT_EQ(diffName, bobName);
-}
-
-TEST(User, SetEmail)
-{
-    User bob(id, name, email, role);
-    const std::string diffEmail = "diana2@gmail.com";
-
-    bob.setEmail(diffEmail);
-
-    const std::string bobEmail = bob.getEmail();
-
-    EXPECT_EQ(diffEmail, bobEmail);
-}
-
-TEST(User, SetPassword)
-{
-    User bob(id, name, email, role);
-    const std::string password = "8907!";
-
-    bob.setPassword(password);
-
-    const std::string bobPassword = bob.getPassword();
-
-    EXPECT_EQ(password, bobPassword);
-}
-
-TEST(User, AddCertification)
-{
-    User bob(id, name, email, role);
-
-    std::shared_ptr<Certification> cert1 = std::make_shared<Certification>("23",
-        "Sewing Machine Certification", "Sewing Machine");
-
-    std::shared_ptr<Certification> cert2 = std::make_shared<Certification>("24",
-        "Bulldozer Certification", "Bulldozer");
-
-    bob.addCertification(cert1);
-    bob.addCertification(cert2);
-
-    std::vector<std::shared_ptr<Certification>> certifications;
-    certifications.push_back(cert1);
-    certifications.push_back(cert2);
-
-    const std::vector<std::shared_ptr<Certification>> bobCerts = bob.getCertifications();
-
-    EXPECT_EQ(certifications, bobCerts);
-}
-
-TEST(User, RemoveCertification)
-{
-    User bob(id, name, email, role);
-
-    std::shared_ptr<Certification> cert1 = std::make_shared<Certification>("23",
-        "Sewing Machine Certification", "Sewing Machine");
-
-    std::shared_ptr<Certification> cert2 = std::make_shared<Certification>("24",
-        "Bulldozer Certification", "Bulldozer");
-
-    std::vector<std::shared_ptr<Certification>> certifications;
-    certifications.push_back(cert2);
-
-    bob.addCertification(cert1);
-    bob.addCertification(cert2);
-
-    bob.removeCertification("23");
-
-    const std::vector<std::shared_ptr<Certification>> bobCerts = bob.getCertifications();
-
-    EXPECT_EQ(certifications, bobCerts);
-}
-
-TEST(User, HasCertification)
-{
-    User bob(id, name, email, role);
-
-    std::shared_ptr<Certification> cert1 = std::make_shared<Certification>("23",
-        "Sewing Machine Certification", "Sewing Machine");
-
-    std::shared_ptr<Certification> cert2 = std::make_shared<Certification>("24",
-        "Bulldozer Certification", "Bulldozer");
-
-    bob.addCertification(cert1);
-    bob.addCertification(cert2);
-
-    bool hasCert;
-
-    /* Testing for a true case. */
-    hasCert = bob.hasCertification("23");
-    EXPECT_EQ(true, hasCert);
-
-    /* Testing for a false case. */
-    hasCert = bob.hasCertification("5");
-    EXPECT_EQ(false, hasCert);
-}
-
-TEST(User, VerifyPassword)
-{
-    User bob(id, name, email, role);
-    const std::string password = "12349@";
-
-    bob.setPassword(password);
-
-    bool correctPassword;
-
-    const std::string bobPassword = bob.getPassword();
-
-    /* Testing for a true case. */
-    correctPassword = bob.verifyPassword(bobPassword);
-    EXPECT_EQ(true, correctPassword);
-
-    /* Testing for a false case. */
-    correctPassword = bob.verifyPassword("123");
-    EXPECT_EQ(false, correctPassword);
+    EXPECT_TRUE(user.verifyPassword(password));
+    EXPECT_FALSE(user.verifyPassword("wrongPassword"));
 }
 
 } // namespace

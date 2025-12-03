@@ -6,14 +6,15 @@
 #include "../include/user.h"
 
 Database::Database(const std::string& sqliteFile)
+    : databaseFile_(sqliteFile)
 {
     auto backend = std::make_unique<Wt::Dbo::backend::Sqlite3>(sqliteFile);
-    
+
     // Store ISO8601 timestamps as text for portability/debuggability.
     backend->setDateTimeStorage(Wt::Dbo::SqlDateTimeType::Date,
-                                Wt::Dbo::backend::DateTimeStorage::ISO8601AsText);
+        Wt::Dbo::backend::DateTimeStorage::ISO8601AsText);
     backend->setDateTimeStorage(Wt::Dbo::SqlDateTimeType::DateTime,
-                                Wt::Dbo::backend::DateTimeStorage::ISO8601AsText);
+        Wt::Dbo::backend::DateTimeStorage::ISO8601AsText);
 
     // Execute PRAGMAs directly on the connection (before any transactions)
     backend->executeSql("PRAGMA foreign_keys = ON");
@@ -24,6 +25,11 @@ Database::Database(const std::string& sqliteFile)
     dboSession.setConnection(std::move(backend));
 }
 
+Wt::Dbo::backend::Sqlite3* Database::connection()
+{
+    return sqliteBackend;
+}
+
 Wt::Dbo::Session& Database::session()
 {
     return dboSession;
@@ -32,9 +38,13 @@ Wt::Dbo::Session& Database::session()
 void Database::createTables()
 {
     // Register entity mappings before creating tables
+    // Note: AuthInfo must be mapped because User has a relationship to it
     dboSession.mapClass<User>("users");
     dboSession.mapClass<Certification>("certifications");
-    
+    dboSession.mapClass<AuthInfo>("auth_info");
+    dboSession.mapClass<AuthInfo::AuthIdentityType>("auth_identity");
+    dboSession.mapClass<AuthInfo::AuthTokenType>("auth_token");
+
     dboSession.createTables();
 }
 
@@ -42,4 +52,3 @@ void Database::dropTables()
 {
     dboSession.dropTables();
 }
-

@@ -15,9 +15,9 @@ class Admin : public User {
 public:
     Admin() = delete;
 
-    Admin(const std::string&, const std::string&, const std::string&, Role&, Wt::Dbo::Session&);
+    Admin(const std::string&, const std::string&, const std::string&, Role&);
 
-    void assignCertification(User&, std::shared_ptr<Certification>);
+    void assignCertification(User&, Wt::Dbo::ptr<Certification>);
     void removeCertification(User&, const std::string&);
 
     Wt::Dbo::collection<Wt::Dbo::ptr<User>> listAllUsers() const;
@@ -37,8 +37,6 @@ public:
         const std::string&);
 
 private:
-    Wt::Dbo::Session& dboSession;
-
     std::string generateUID();
     std::string generateCID();
 };

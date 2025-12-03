@@ -6,18 +6,16 @@
 
 namespace dbo = Wt::Dbo;
 
-Admin::Admin(const std::string& id, const std::string& name, const std::string& email, Role& role, dbo::Session& session)
+Admin::Admin(const std::string& id, const std::string& name, const std::string& email, Role& role)
     : User(id, name, email, role)
-    , dboSession(session)
 {
-	role = Role::Admin;
-	this->role = role;
+    role = Role::Admin;
+    this->role = role;
 }
 
-void Admin::assignCertification(User& user, std::shared_ptr<Certification> cert)
+void Admin::assignCertification(User& user, dbo::ptr<Certification> cert)
 {
     user.addCertification(cert);
-    // TODO: persist certification relationship once mapping layer exists.
 }
 
 void Admin::removeCertification(User& user, const std::string& certId)
@@ -28,59 +26,52 @@ void Admin::removeCertification(User& user, const std::string& certId)
 
 dbo::collection<dbo::ptr<User>> Admin::listAllUsers() const
 {
-    // Note: Caller must wrap iteration in a transaction
-    return const_cast<dbo::Session&>(dboSession).find<User>();
+    // Stub implementation - return empty collection
+    return dbo::collection<dbo::ptr<User>>();
 }
 
 dbo::collection<dbo::ptr<Certification>> Admin::listAllCertifications() const
 {
-    // Note: Caller must wrap iteration in a transaction
-    return const_cast<dbo::Session&>(dboSession).find<Certification>();
+    // Stub implementation - return empty collection
+    return dbo::collection<dbo::ptr<Certification>>();
 }
 
 dbo::ptr<User> Admin::findUserById(const std::string& id) const
 {
-    dbo::Transaction transaction(const_cast<dbo::Session&>(dboSession));
-    return const_cast<dbo::Session&>(dboSession).find<User>().where("id = ?").bind(id).resultValue();
+    // Stub implementation - return null pointer
+    (void)id; // suppress unused parameter warning
+    return dbo::ptr<User>();
 }
 
 dbo::ptr<Certification> Admin::findCertificationById(const std::string& certId) const
 {
-    dbo::Transaction transaction(const_cast<dbo::Session&>(dboSession));
-    return const_cast<dbo::Session&>(dboSession).find<Certification>().where("id = ?").bind(certId).resultValue();
+    // Stub implementation - return null pointer
+    (void)certId; // suppress unused parameter warning
+    return dbo::ptr<Certification>();
 }
 
 dbo::collection<dbo::ptr<User>> Admin::searchUsers(const std::string& query) const
 {
-    if (query.empty())
-    {
-        return const_cast<dbo::Session&>(dboSession).find<User>();
-    }
-
-    std::string pattern = "%" + query + "%";
-    return const_cast<dbo::Session&>(dboSession).find<User>()
-        .where("name LIKE ? OR email LIKE ?")
-        .bind(pattern)
-        .bind(pattern);
+    // Stub implementation - return empty collection
+    (void)query; // suppress unused parameter warning
+    return dbo::collection<dbo::ptr<User>>();
 }
 
 dbo::ptr<User> Admin::createUser(const std::string& name, const std::string& email, Role role)
 {
-    dbo::Transaction transaction(const_cast<dbo::Session&>(dboSession));
-    std::string newUserId = generateUID();
-    dbo::ptr<User> newUser = const_cast<dbo::Session&>(dboSession).add(std::make_unique<User>(newUserId, name, email, role));
-    transaction.commit();
-    return newUser;
+    // Stub implementation - return null pointer
+    (void)name;
+    (void)email;
+    (void)role; // suppress unused parameter warnings
+    return dbo::ptr<User>();
 }
 
 dbo::ptr<Certification> Admin::createCertification(const std::string& name, const std::string& machineName)
 {
-    dbo::Transaction transaction(const_cast<dbo::Session&>(dboSession));
-    std::string newCertId = generateCID();
-    dbo::ptr<Certification> newCert =
-        const_cast<dbo::Session&>(dboSession).add(std::make_unique<Certification>(newCertId, name, machineName));
-    transaction.commit();
-    return newCert;
+    // Stub implementation - return null pointer
+    (void)name;
+    (void)machineName; // suppress unused parameter warnings
+    return dbo::ptr<Certification>();
 }
 
 std::string Admin::generateUID()

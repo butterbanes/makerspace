@@ -1,19 +1,27 @@
 # Makefile for User Class unit tests.
-CXX=C:/msys64/mingw64/bin/g++
-CXXFLAGS=-Wall -IC:/msys64/mingw64/include
-SRCS=main.cpp ../../../src/model/lib/user.cpp user_unit_tests.cpp \
-	../../../src/model/lib/certification.cpp
+CXX=clang++
+CXXFLAGS=-Wall -Wextra -g -std=c++17
+SRCS=main.cpp ../../../../src/model/lib/user.cpp user_unit_tests.cpp \
+	../../../../src/model/lib/certification.cpp
 OBJS=${SRCS:.cpp=.o}
-LDFLAGS=-LC:/msys64/mingw64/lib -lgtest -lgtest_main
+GTEST_DIR = C:/Users/danie/vcpkg/installed/x64-windows
+WT_DIR = ../../../../src/libs/witty
+CXXFLAGS+= -I${GTEST_DIR}/include -I${WT_DIR}/include -I../../../../src/model/include
+LDFLAGS=-L${GTEST_DIR}/lib -lgtest -L${WT_DIR}/lib -lwt -lwtdbo -lws2_32 -lwinmm
 
 .PHONY: all clean
 
-all: utest
+all: utest.exe
 
-utest: ${OBJS}
+utest.exe: ${OBJS}
 	${CXX} ${CXXFLAGS} -o $@ ${OBJS} ${LDFLAGS}
+
+run: utest.exe
+	@echo "Running user tests with Wt DLLs..."
+	@SET PATH=${WT_DIR}/bin;C:/Users/danie/vcpkg/installed/x64-windows/bin;%PATH% && .\\utest.exe
 
 user.o: ../../../src/model/lib/user.cpp ../../../src/model/include/user.h
 
 clean:
-	@rm -f utest ${OBJS}
+	@if exist utest.exe del utest.exe
+	@if exist *.o del *.o

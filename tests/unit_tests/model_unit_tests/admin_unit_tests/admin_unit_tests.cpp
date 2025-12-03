@@ -1,75 +1,112 @@
+#include <Wt/Dbo/Session.h>
 #include <gtest/gtest.h>
 
-#include "../../../src/model/include/admin.h"
+#include "admin.h"
 
 namespace {
 
-const std::string id = "1234";
-const std::string name = "Frodo";
-const std::string email = "frodoLOTR@gmail.com";
-Role role;
+class AdminTest : public ::testing::Test {
+protected:
+    void SetUp() override
+    {
+        // Create a basic session for testing
+        // Note: For more comprehensive testing, you'd set up a real database backend
+        session = std::make_unique<Wt::Dbo::Session>();
+    }
 
-TEST(Admin, ParameterizedConstructor)
+    void TearDown() override
+    {
+        session.reset();
+    }
+
+    std::unique_ptr<Wt::Dbo::Session> session;
+    const std::string adminId = "admin123";
+    const std::string adminName = "Gandalf";
+    const std::string adminEmail = "gandalf@middleearth.com";
+    Role adminRole = Role::Admin;
+};
+
+TEST_F(AdminTest, ParameterizedConstructor)
 {
-    const Admin admin(id, name, email, role);
-    const std::string adminId = admin.getId();
-    const std::string adminName = admin.getName();
-    const std::string adminEmail = admin.getEmail();
-    bool isAdmin = admin.isAdmin();
+    Admin admin(adminId, adminName, adminEmail, adminRole, *session);
 
-    EXPECT_EQ(id, adminId);
-    EXPECT_EQ(name, adminName);
-    EXPECT_EQ(email, adminEmail);
-    EXPECT_EQ(true, isAdmin);
+    EXPECT_EQ(adminId, admin.getId());
+    EXPECT_EQ(adminName, admin.getName());
+    EXPECT_EQ(adminEmail, admin.getEmail());
+    EXPECT_TRUE(admin.isAdmin());
 }
 
-TEST(Admin, AssignCertification)
+TEST_F(AdminTest, InheritsFromUser)
 {
-    Admin admin(id, name, email, role);
+    Admin admin(adminId, adminName, adminEmail, adminRole, *session);
 
-    const std::string samwiseId = "1235";
-    const std::string samwiseName = "Samwise";
-    const std::string samwiseEmail = "SamwisePotatoes@yahoo.com";
-    User samwise(samwiseId, samwiseName, samwiseEmail, role);
-
-    std::shared_ptr<Certification> cert1 = std::make_shared<Certification>("15",
-        "Potato Peeler Certification", "Potato Peeler");
-
-    admin.assignCertification(samwise, cert1);
-
-    const std::vector<std::shared_ptr<Certification>> samwiseCerts = samwise.getCertifications();
-
-    std::vector<std::shared_ptr<Certification>> certifications;
-    certifications.push_back(cert1);
-
-    EXPECT_EQ(certifications, samwiseCerts);
+    // Test that Admin inherits User functionality
+    EXPECT_EQ(adminId, admin.getId());
+    EXPECT_EQ(adminName, admin.getName());
+    EXPECT_EQ(adminEmail, admin.getEmail());
 }
 
-TEST(Admin, RemoveCertification)
+TEST_F(AdminTest, AdminRoleIsCorrect)
 {
-    Admin admin(id, name, email, role);
+    Admin admin(adminId, adminName, adminEmail, adminRole, *session);
 
-    const std::string samwiseId = "1235";
-    const std::string samwiseName = "Samwise";
-    const std::string samwiseEmail = "SamwisePotatoes@yahoo.com";
-    User samwise(samwiseId, samwiseName, samwiseEmail, role);
+    // Admin should always have admin privileges
+    EXPECT_TRUE(admin.isAdmin());
+}
 
-    std::shared_ptr<Certification> cert1 = std::make_shared<Certification>("15",
-        "Potato Peeler Certification", "Potato Peeler");
-    std::shared_ptr<Certification> cert2 = std::make_shared<Certification>("16",
-        "Gardening Hose Certification", "Gardening Hose");
+TEST_F(AdminTest, AssignCertification)
+{
+    Admin admin(adminId, adminName, adminEmail, adminRole, *session);
 
-    admin.assignCertification(samwise, cert1);
-    admin.assignCertification(samwise, cert2);
+    const std::string userId = "user123";
+    const std::string userName = "Samwise";
+    const std::string userEmail = "sam@shire.com";
+    Role memberRole = Role::Member;
+    User user(userId, userName, userEmail, memberRole);
 
-    admin.removeCertification(samwise, cert2->getId());
+    auto cert = std::make_shared<Certification>("cert001", "3D Printer Certification", "3D Printer");
 
-    const std::vector<std::shared_ptr<Certification>> samwiseCerts = samwise.getCertifications();
+    // Initially user should have no certifications
+    EXPECT_TRUE(user.getCertifications().empty());
 
-    std::vector<std::shared_ptr<Certification>> certifications;
-    certifications.push_back(cert1);
+    admin.assignCertification(user, cert);
 
-    EXPECT_EQ(certifications, samwiseCerts);
+    // User should now have the certification
+    const auto& userCerts = user.getCertifications();
+    EXPECT_EQ(1, userCerts.size());
+    EXPECT_EQ(cert, userCerts[0]);
+    EXPECT_TRUE(user.hasCertification("cert001"));
+}
+
+TEST_F(AdminTest, RemoveCertification)
+{
+    Admin admin(adminId, adminName, adminEmail, adminRole, *session);
+
+    const std::string userId = "user456";
+    const std::string userName = "Merry";
+    const std::string userEmail = "merry@shire.com";
+    Role memberRole = Role::Member;
+    User user(userId, userName, userEmail, memberRole);
+
+    auto cert1 = std::make_shared<Certification>("cert001", "Laser Cutter Certification", "Laser Cutter");
+    auto cert2 = std::make_shared<Certification>("cert002", "Soldering Certification", "Soldering Iron");
+
+    // Add certifications
+    admin.assignCertification(user, cert1);
+    admin.assignCertification(user, cert2);
+
+    EXPECT_EQ(2, user.getCertifications().size());
+    EXPECT_TRUE(user.hasCertification("cert001"));
+    EXPECT_TRUE(user.hasCertification("cert002"));
+
+    // Remove one certification
+    admin.removeCertification(user, "cert002");
+
+    const auto& userCerts = user.getCertifications();
+    EXPECT_EQ(1, userCerts.size());
+    EXPECT_EQ(cert1, userCerts[0]);
+    EXPECT_TRUE(user.hasCertification("cert001"));
+    EXPECT_FALSE(user.hasCertification("cert002"));
 }
 
 /*

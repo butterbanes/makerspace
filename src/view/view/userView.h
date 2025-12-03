@@ -1,27 +1,20 @@
-#include <Wt/WApplication.h>
-#include <Wt/WBreak.h>
-#include <Wt/WContainerWidget.h>
-#include <Wt/WLineEdit.h>
-#include <Wt/WPushButton.h>
-#include <Wt/WText.h>
-
-#include <format>
-
-
 #ifndef UV_H
 #define UV_H
 
-class UserView : public Wt::WContainerWidget//Application
-{
-    public:
-        UserView() = delete;
-        UserView(bool status);
-//        UserView(const Wt::WEnvironment& env);
+#include <Wt/WContainerWidget.h>
 
-    private:
-        //User                currUser_;
-        //std::vector<std::shared_ptr<Certification>> userCert_;
+// Include user.h BEFORE Wt/Dbo/ptr.h to ensure dbo_traits specialization is seen first
+#include "../../model/include/user.h"
+#include <Wt/Dbo/ptr.h>
 
+class UserView : public Wt::WContainerWidget {
+public:
+    UserView() = delete;
+    UserView(Wt::Dbo::ptr<User> user);
+
+private:
+    Wt::Dbo::ptr<User> user_;
+    void displayCertifications();
 };
 
 #endif /* UV_H */
