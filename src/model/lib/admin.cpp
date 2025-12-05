@@ -1,91 +1,92 @@
 #include "../include/admin.h"
 
+#include "../include/database.h"
 #include <Wt/Dbo/Dbo.h>
 #include <Wt/Dbo/Transaction.h>
 #include <chrono>
 
 namespace dbo = Wt::Dbo;
 
-Admin::Admin(const std::string& id, const std::string& name, const std::string& email, Role& role, dbo::Session& session)
+Admin::Admin(const std::string& id, const std::string& name, const std::string& email, Role& role, Database& database)
     : User(id, name, email, role)
-    , dboSession(session)
+    , database_(database)
 {
-	role = Role::Admin;
-	this->role = role;
+    role = Role::Admin;
+    this->role = role;
 }
 
-void Admin::assignCertification(User& user, std::shared_ptr<Certification> cert)
+void Admin::assignCertification(User& user, dbo::ptr<Certification> cert)
 {
     user.addCertification(cert);
-    // TODO: persist certification relationship once mapping layer exists.
 }
 
 void Admin::removeCertification(User& user, const std::string& certId)
 {
     user.removeCertification(certId);
-    // TODO: persist certification relationship once mapping layer exists.
 }
 
 dbo::collection<dbo::ptr<User>> Admin::listAllUsers() const
 {
-    // Note: Caller must wrap iteration in a transaction
-    return const_cast<dbo::Session&>(dboSession).find<User>();
+    return database_.session().find<User>();
 }
 
 dbo::collection<dbo::ptr<Certification>> Admin::listAllCertifications() const
 {
-    // Note: Caller must wrap iteration in a transaction
-    return const_cast<dbo::Session&>(dboSession).find<Certification>();
+    return database_.session().find<Certification>();
 }
 
 dbo::ptr<User> Admin::findUserById(const std::string& id) const
 {
-    dbo::Transaction transaction(const_cast<dbo::Session&>(dboSession));
-    return const_cast<dbo::Session&>(dboSession).find<User>().where("id = ?").bind(id).resultValue();
+    dbo::Transaction t(database_.session());
+    return database_.session().find<User>().where("id = ?").bind(id).resultValue();
 }
 
 dbo::ptr<Certification> Admin::findCertificationById(const std::string& certId) const
 {
-    dbo::Transaction transaction(const_cast<dbo::Session&>(dboSession));
-    return const_cast<dbo::Session&>(dboSession).find<Certification>().where("id = ?").bind(certId).resultValue();
+    dbo::Transaction t(database_.session());
+    return database_.session().find<Certification>().where("id = ?").bind(certId).resultValue();
 }
 
 dbo::collection<dbo::ptr<User>> Admin::searchUsers(const std::string& query) const
 {
-    if (query.empty())
-    {
-        return const_cast<dbo::Session&>(dboSession).find<User>();
-    }
-
-    std::string pattern = "%" + query + "%";
-    return const_cast<dbo::Session&>(dboSession).find<User>()
-        .where("name LIKE ? OR email LIKE ?")
-        .bind(pattern)
-        .bind(pattern);
+    std::string searchPattern = "%" + query + "%";
+    return database_.session().find<User>().where("name LIKE ? OR email LIKE ?").bind(searchPattern).bind(searchPattern);
 }
 
 dbo::ptr<User> Admin::createUser(const std::string& name, const std::string& email, Role role)
 {
-    dbo::Transaction transaction(const_cast<dbo::Session&>(dboSession));
-    std::string newUserId = generateUID();
-    dbo::ptr<User> newUser = const_cast<dbo::Session&>(dboSession).add(std::make_unique<User>(newUserId, name, email, role));
-    transaction.commit();
-    return newUser;
+    dbo::Transaction t(database_.session());
+
+    std::string userId = generateUID();
+
+    while (database_.session().find<User>().where("id = ?").bind(userId).resultValue()) {
+        userId = generateUID();
+    }
+
+    auto user = database_.session().add(std::make_unique<User>(userId, name, email, role));
+    t.commit();
+
+    return user;
 }
 
 dbo::ptr<Certification> Admin::createCertification(const std::string& name, const std::string& machineName)
 {
-    dbo::Transaction transaction(const_cast<dbo::Session&>(dboSession));
-    std::string newCertId = generateCID();
-    dbo::ptr<Certification> newCert =
-        const_cast<dbo::Session&>(dboSession).add(std::make_unique<Certification>(newCertId, name, machineName));
-    transaction.commit();
-    return newCert;
+    dbo::Transaction t(database_.session());
+
+    std::string certId = generateCID();
+
+    while (database_.session().find<Certification>().where("id = ?").bind(certId).resultValue()) {
+        certId = generateCID();
+    }
+
+    auto cert = database_.session().add(std::make_unique<Certification>(certId, name, machineName));
+    t.commit();
+
+    return cert;
 }
 
 std::string Admin::generateUID()
 {
-    // Simple timestamp-based ID
     auto now = std::chrono::system_clock::now();
     auto timestamp = std::chrono::duration_cast<std::chrono::microseconds>(now.time_since_epoch()).count();
     return "user_" + std::to_string(timestamp);
@@ -93,7 +94,6 @@ std::string Admin::generateUID()
 
 std::string Admin::generateCID()
 {
-    // Simple timestamp-based ID
     auto now = std::chrono::system_clock::now();
     auto timestamp = std::chrono::duration_cast<std::chrono::microseconds>(now.time_since_epoch()).count();
     return "cert_" + std::to_string(timestamp);

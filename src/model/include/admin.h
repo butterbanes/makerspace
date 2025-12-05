@@ -1,9 +1,6 @@
 #ifndef ADMIN_H
 #define ADMIN_H
 
-#include <memory>
-#include <vector>
-
 #include <Wt/Dbo/Dbo.h>
 #include <Wt/Dbo/Session.h>
 
@@ -11,13 +8,16 @@
 #include "enumRole.h"
 #include "user.h"
 
+// Forward declaration
+class Database;
+
 class Admin : public User {
 public:
     Admin() = delete;
 
-    Admin(const std::string&, const std::string&, const std::string&, Role&, Wt::Dbo::Session&);
+    Admin(const std::string&, const std::string&, const std::string&, Role&, Database&);
 
-    void assignCertification(User&, std::shared_ptr<Certification>);
+    void assignCertification(User&, Wt::Dbo::ptr<Certification>);
     void removeCertification(User&, const std::string&);
 
     Wt::Dbo::collection<Wt::Dbo::ptr<User>> listAllUsers() const;
@@ -37,8 +37,7 @@ public:
         const std::string&);
 
 private:
-    Wt::Dbo::Session& dboSession;
-
+    Database& database_;
     std::string generateUID();
     std::string generateCID();
 };
