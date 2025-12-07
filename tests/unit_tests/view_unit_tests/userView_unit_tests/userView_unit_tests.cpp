@@ -11,11 +11,11 @@ TEST_F(UserViewTest, ParameterizedConstructor)
 
 TEST_F(UserViewTest, DisplayCertifications)
 {
-	/* 
-	 * Cannot test section container directly since created locally and never
- 	 * added to the root container. This will need to be directly tested in
-	 * integration tests.
-	 */
-	view->clear();
-	EXPECT_NO_THROW(view->displayCertifications());
+    /*
+     * Cannot test section container directly since created locally and never
+     * added to the root container. This will need to be directly tested in
+     * integration tests.
+     */
+    view->clear();
+    EXPECT_NO_THROW(view->displayCertifications());
 }
