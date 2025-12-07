@@ -12,7 +12,7 @@ The SDL contains all of the project's documentation including the following:
 * Software Quality Assurance Plan (SQAP)
 * [Software Design Document (SDD)](./SDD/)
 * Change requests (maybe needs added?)
-* Requirements Traceability Verification Matrix (RTVM) (needs added)
+* [Requirements Traceability Verification Matrix (RTVM)](./TraceMat.md)
 * Test Plan
 * [Test results for every formal test (peer review tests, unit tests, integration tests, acceptance tests)](../tests/)
 * Software User Manual (needs added)
