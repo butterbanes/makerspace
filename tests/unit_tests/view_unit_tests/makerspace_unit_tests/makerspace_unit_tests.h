@@ -1,7 +1,12 @@
+#include <Wt/Auth/Identity.h>
 #include <Wt/Test/WTestEnvironment.h>
 #include <gtest/gtest.h>
+#include <sstream>
+#include <string>
 
-#include "../../../src/view/Makerspace.h"
+#include "../../../../src/view/Makerspace.h"
+#include "../../../../src/view/authWidget.h"
+#include "../../../../src/view/registrationWidget.h"
 
 #ifndef MAKERSPACE_TEST_H
 #define MAKERSPACE_TEST_H

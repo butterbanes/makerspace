@@ -1,0 +1,56 @@
+#include <Wt/Auth/Identity.h>
+#include <Wt/Test/WTestEnvironment.h>
+#include <Wt/WEnvironment.h>
+#include <gtest/gtest.h>
+
+#include "../../../../src/model/include/authSession.h"
+#include "../../../../src/model/include/certification.h"
+#include "../../../../src/model/include/database.h"
+#include "../../../../src/model/include/user.h"
+#include "../../../../src/view/userDetailsModel.h"
+
+#ifndef USER_DETAILS_MODEL_TEST_H
+#define USER_DETAILS_MODEL_TEST_H
+
+class TestApp : public Wt::WApplication {
+public:
+    TestApp(const Wt::WEnvironment& env, Database* db, Wt::Dbo::ptr<User> currentUser)
+        : Wt::WApplication(env)
+        , db_(db)
+        , currentUser_(currentUser)
+    {
+        /* intentionally empty */
+    }
+
+private:
+    Database* db_;
+    Wt::Dbo::ptr<User> currentUser_;
+};
+
+class UserDetailsModelTest : public ::testing::Test {
+protected:
+    void SetUp() override
+    {
+        env = std::make_unique<Wt::Test::WTestEnvironment>();
+
+        db = std::make_unique<Database>(":memory:");
+        db->createTables();
+
+        Wt::Dbo::ptr<User> currentUser;
+        app = std::make_unique<TestApp>(*env, db.get(), currentUser);
+    }
+
+    void TearDown() override
+    {
+        app.reset();
+        db.reset();
+        env.reset();
+    }
+
+    std::unique_ptr<Wt::Test::WTestEnvironment> env;
+    std::unique_ptr<TestApp> app;
+    std::unique_ptr<Database> db;
+    Wt::Dbo::ptr<User> user;
+};
+
+#endif /* USER_DETAILS_MODEL_TEST_H */

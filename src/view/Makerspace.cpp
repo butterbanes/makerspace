@@ -92,8 +92,11 @@ void MakerSpace::showAdminView()
     content->addWidget(std::make_unique<Wt::WBreak>());
     content->addWidget(std::make_unique<Wt::WBreak>());
 
-    if (currentUser_) {
-        content->addWidget(std::make_unique<Wt::WText>("<h3>Admin Panel - Welcome, " + currentUser_->getName() + "!</h3>"));
+    if (currentUser_) {	
+		std::string user = currentUser_->getName();
+
+		std::string text = std::string("<h3>Admin Panel - Welcome, ") + user + std::string("!</h3>");
+        content->addWidget(std::make_unique<Wt::WText>(text));
         content->addWidget(std::make_unique<Wt::WBreak>());
     }
 
@@ -111,9 +114,12 @@ void MakerSpace::showUserView()
 
     content->addWidget(std::make_unique<Wt::WBreak>());
     content->addWidget(std::make_unique<Wt::WBreak>());
-
+	
     if (currentUser_) {
-        content->addWidget(std::make_unique<Wt::WText>("<h3>Welcome, " + currentUser_->getName() + "!</h3>"));
+		std::string user = currentUser_->getName();
+
+		std::string text = std::string("<h3>Welcome, ") + user + std::string("!</h3>");
+        content->addWidget(std::make_unique<Wt::WText>(text));
         content->addWidget(std::make_unique<Wt::WBreak>());
 
         content->addWidget(std::make_unique<UserView>(currentUser_));
