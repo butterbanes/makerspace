@@ -19,7 +19,7 @@ These are the test results for each model and view test suite. Test suite folder
 | [AdminView Class](./view_unit_tests/adminView_unit_tests/)                 | Kori Gray        | Lydia Sparks   | 12/3/2025      | 10          | 10        | all tests passed |
 | [AuthWidget Class](./view_unit_tests/auth_widget_unit_tests/)              | Daniel Puckett   | Daniel Puckett | 12/6/2025      | 12          | 12        | all tests passed |
 | [MakerSpace Class](./view_unit_tests/makerspace_unit_tests/)               | Lydia Sparks     | Lydia Sparks   | 12/4/2025      | 12          | 12        | all tests passed |
-| [RegistrationWidget Class](./view_unit_tests/registrationView_unit_tests/) | Kori Gray        |                |                |             |           |                  |
+| [RegistrationWidget Class](./view_unit_tests/registWidget_unit_tests/)     | Kori Gray        | Kori Gray      | 12/8/2025      | 8           | 8         | all tests passed |
 | [UserDetailsModel Class](./view_unit_tests/userDetailsModel_unit_tests/)   | Lydia Sparks     | Lydia Sparks   | 12/7/2025      | 2           | 2         | all tests passed |
 | [UserView Class](./view_unit_tests/userView_unit_tests/)                   | Lydia Sparks     | Lydia Sparks   | 12/7/2025      | 2           | 2         | all tests passed |
 
