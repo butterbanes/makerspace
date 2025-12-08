@@ -1,5 +1,5 @@
 # makefile for witty hello world
-PROG=app.exe
+PROG=app
 PORT=8080
 SRCS=main.cpp Makerspace.cpp view/userView.cpp view/adminView.cpp authWidget.cpp registrationWidget.cpp userDetailsModel.cpp ../model/lib/database.cpp ../model/lib/user.cpp ../model/lib/admin.cpp ../model/lib/certification.cpp ../model/lib/authSession.cpp
 OBJS=$(SRCS:.cpp=.o)
@@ -30,7 +30,7 @@ userDetailsModel.o: userDetailsModel.h userDetailsModel.cpp
 ../model/lib/authSession.o: ../model/include/authSession.h ../model/lib/authSession.cpp
 
 clean:
-	-$(RM) ${PROG} ${OBJS}
+	@rm -f ${PROG} ${OBJS}
 
 start: ${PROG}
 	./${PROG} --docroot . --http-address 0.0.0.0 --http-port ${PORT}
