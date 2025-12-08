@@ -1,10 +1,10 @@
 #include <gtest/gtest.h>
 
-#include "AdminPage_Wt.h"
+#include "authSession.h"
 
-int main( int argc, char** argv) {
-   
+int main(int argc, char** argv)
+{
+    AuthSession::configureAuth();
     testing::InitGoogleTest(&argc, argv);
-   
     return RUN_ALL_TESTS();
 }

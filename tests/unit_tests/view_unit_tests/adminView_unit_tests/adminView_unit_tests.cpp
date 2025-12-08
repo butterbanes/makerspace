@@ -1,12 +1,12 @@
 #include <gtest/gtest.h>
 
 #define private public
-#include "../../../src/view/view/adminView.h"
+#include "../../../../src/view/view/adminView.h"
 #undef private
 
-#include "../../../src/model/include/database.h"
-#include "../../../src/model/include/user.h"
-#include "../../../src/model/include/certification.h"
+#include "../../../../src/model/include/database.h"
+#include "../../../../src/model/include/user.h"
+#include "../../../../src/model/include/certification.h"
 
 #include <Wt/Test/WTestEnvironment.h>
 #include <Wt/WApplication.h>
