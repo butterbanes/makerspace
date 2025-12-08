@@ -1,8 +1,8 @@
 #include <gtest/gtest.h>
 
-#include "authSession.h"
-#include "database.h"
-#include "user.h"
+#include "../../../../src/model/include/authSession.h"
+#include "../../../../src/model/include/database.h"
+#include "../../../../src/model/include/user.h"
 
 #include <Wt/Auth/AuthService.h>
 #include <Wt/Auth/Dbo/AuthInfo.h>

@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 #include <iostream>
 
-#include "certification.h"
+#include "../../../../src/model/include/certification.h"
 
 int main(int argc, char** argv)
 {

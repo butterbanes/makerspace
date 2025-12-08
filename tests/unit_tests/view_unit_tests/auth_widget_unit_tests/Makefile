@@ -1,46 +1,87 @@
 # Makefile for AuthWidget Class unit tests.
 CXX=clang++
 CXXFLAGS=-Wall -Wextra -g -std=c++17
-SRCS=main.cpp auth_widget_unit_tests.cpp \
-	../../../../src/view/authWidget.cpp \
-	../../../../src/view/registrationWidget.cpp \
-	../../../../src/view/userDetailsModel.cpp \
-	../../../../src/view/Makerspace.cpp \
-	../../../../src/view/view/adminView.cpp \
-	../../../../src/view/view/userView.cpp \
-	../../../../src/model/lib/authSession.cpp \
-	../../../../src/model/lib/admin.cpp \
-	../../../../src/model/lib/certification.cpp \
-	../../../../src/model/lib/user.cpp \
-	../../../../src/model/lib/database.cpp
-OBJS=${SRCS:.cpp=.o}
-GTEST_DIR = C:/Users/danie/vcpkg/installed/x64-windows
+
+SRCS=main.cpp \
+     auth_widget_unit_tests.cpp \
+     ../../../../src/view/authWidget.cpp \
+     ../../../../src/view/registrationWidget.cpp \
+     ../../../../src/view/userDetailsModel.cpp \
+     ../../../../src/view/Makerspace.cpp \
+     ../../../../src/view/view/adminView.cpp \
+     ../../../../src/view/view/userView.cpp \
+     ../../../../src/model/lib/authSession.cpp \
+     ../../../../src/model/lib/admin.cpp \
+     ../../../../src/model/lib/certification.cpp \
+     ../../../../src/model/lib/user.cpp \
+     ../../../../src/model/lib/database.cpp
+
+OBJS=main.o \
+     auth_widget_unit_tests.o \
+     authWidget.o \
+     registrationWidget.o \
+     userDetailsModel.o \
+     Makerspace.o \
+     adminView.o \
+     userView.o \
+     authSession.o \
+     admin.o \
+     certification.o \
+     user.o \
+     database.o
+
+GTEST_DIR = /usr/local
 WT_DIR = ../../../../src/libs/witty
+
 CXXFLAGS+= -I${GTEST_DIR}/include -I${WT_DIR}/include \
-	-I../../../../src/model/include \
-	-I../../../../src/view \
-	-I../../../../src/view/view	
+           -I../../../../src/model/include \
+           -I../../../../src/view \
+           -I../../../../src/view/view	
+
 LDFLAGS=-L${GTEST_DIR}/lib -lgtest \
-	-L${WT_DIR}/lib -lwt -lwtdbo -lwtdbosqlite3 -lwthttp -lwttest \
-	-lws2_32 -lwinmm
+        -L${WT_DIR}/lib -lwt -lwtdbo -lwtdbosqlite3 -lwttest
 
 .PHONY: all clean
+all: utest
 
-all: utest.exe
-
-utest.exe: ${OBJS}
+utest: ${OBJS}
 	${CXX} ${CXXFLAGS} -o $@ ${OBJS} ${LDFLAGS}
 
-run: utest.exe
-	@echo "Running AuthWidget tests with Wt DLLs..."
-	@SET PATH=${WT_DIR}/bin;C:/Users/danie/vcpkg/installed/x64-windows/bin;%PATH% && .\\utest.exe
+authWidget.o: ../../../../src/view/authWidget.cpp
+	${CXX} ${CXXFLAGS} -c $< -o $@
 
-auth_widget_unit_tests.o: auth_widget_unit_tests.h auth_widget_unit_tests.cpp
+registrationWidget.o: ../../../../src/view/registrationWidget.cpp
+	${CXX} ${CXXFLAGS} -c $< -o $@
+
+userDetailsModel.o: ../../../../src/view/userDetailsModel.cpp
+	${CXX} ${CXXFLAGS} -c $< -o $@
+
+Makerspace.o: ../../../../src/view/Makerspace.cpp
+	${CXX} ${CXXFLAGS} -c $< -o $@
+
+adminView.o: ../../../../src/view/view/adminView.cpp
+	${CXX} ${CXXFLAGS} -c $< -o $@
+
+userView.o: ../../../../src/view/view/userView.cpp
+	${CXX} ${CXXFLAGS} -c $< -o $@
+
+authSession.o: ../../../../src/model/lib/authSession.cpp
+	${CXX} ${CXXFLAGS} -c $< -o $@
+
+admin.o: ../../../../src/model/lib/admin.cpp
+	${CXX} ${CXXFLAGS} -c $< -o $@
+
+certification.o: ../../../../src/model/lib/certification.cpp
+	${CXX} ${CXXFLAGS} -c $< -o $@
+
+user.o: ../../../../src/model/lib/user.cpp
+	${CXX} ${CXXFLAGS} -c $< -o $@
+
+database.o: ../../../../src/model/lib/database.cpp
+	${CXX} ${CXXFLAGS} -c $< -o $@
+
+auth_widget_unit_tests.o: auth_widget_unit_tests.cpp auth_widget_unit_tests.h
 
 clean:
-	@if exist utest.exe del utest.exe
-	@if exist *.o del *.o
-	@if exist ../../../../src/view/*.o del ../../../../src/view/*.o
-	@if exist ../../../../src/view/view/*.o del ../../../../src/view/view/*.o
-	@if exist ../../../../src/model/lib/*.o del ../../../../src/model/lib/*.o
+	rm -f *.o utest
 

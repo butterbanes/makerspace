@@ -1,17 +1,24 @@
 # Makefile for Makerspace Class unit tests.
-CXX=C:/msys64/mingw64/bin/g++
-CXXFLAGS=-Wall -IC:/msys64/mingw64/include
-SRCS=main.cpp ../../../../src/view/Makerspace.cpp makerspace_unit_tests.cpp \
-	../../../../src/view/view/userView.cpp ../../../../src/view/view/adminView.cpp \
-	../../../../src/model/lib/authSession.cpp ../../../../src/model/lib/database.cpp \
-	../../../../src/model/lib/user.cpp ../../../../src/view/authWidget.cpp \
-	../../../../src/view/registrationWidget.cpp ../../../../src/view/userDetailsModel.cpp \
-	../../../../src/model/lib/certification.cpp
-OBJS=${SRCS:.cpp=.o}
-LDFLAGS=-LC:/msys64/mingw64/lib -lwt -lwthttp -lwtdbosqlite3 -lwtdbo -lwttest \
-	-lboost_thread-mt -lboost_filesystem-mt -lboost_program_options-mt \
-	-lboost_date_time-mt -lsqlite3 -ld2d1 -ldwrite -lwindowscodecs -lshlwapi \
-	-lws2_32 -lole32 -lgtest -lgtest_main
+CXX=clang++
+CXXFLAGS = -Wall -Wextra -g -std=c++17 \
+           -I/usr/local/include \
+           -I../../../../src/libs/witty/include \
+           -I../../../../src/view/view \
+           -I../../../../src/model/include
+SRCS=main.cpp Makerspace.cpp makerspace_unit_tests.cpp userView.cpp \
+     ../../../src/model/lib/user.cpp \
+     ../../../src/model/lib/certification.cpp \
+     ../../../src/model/lib/database.cpp \
+     ../../../src/model/lib/authSession.cpp \
+     ../../../src/view/view/adminView.cpp \
+     ../../../src/view/authWidget.cpp \
+     ../../../src/view/registrationWidget.cpp \
+     ../../../src/view/userDetailsModel.cpp
+
+OBJS=main.o Makerspace.o makerspace_unit_tests.o userView.o user.o certification.o database.o authSession.o adminView.o authWidget.o registrationWidget.o userDetailsModel.o
+PROG=utest
+LDFLAGS  = -L/usr/local/lib -lgtest -pthread \
+           -L../../../../src/libs/witty/lib -lwt -lwtdbo -lwtdbosqlite3 -lwttest
 
 .PHONY: all clean
 

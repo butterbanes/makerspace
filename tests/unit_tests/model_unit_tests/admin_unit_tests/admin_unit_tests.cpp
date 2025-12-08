@@ -4,10 +4,10 @@
 #include <Wt/Dbo/ptr.h>
 #include <gtest/gtest.h>
 
-#include "admin.h"
-#include "certification.h"
-#include "database.h"
-#include "user.h"
+#include "../../../../src/model/include/admin.h"
+#include "../../../../src/model/include/certification.h"
+#include "../../../../src/model/include/database.h"
+#include "../../../../src/model/include/user.h"
 
 namespace {
 
