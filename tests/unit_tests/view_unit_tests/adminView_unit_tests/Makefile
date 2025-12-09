@@ -1,21 +1,22 @@
 # Makefile for AdminView unit tests
-
-CXX      = C:/msys64/mingw64/bin/g++
-CXXFLAGS = -Wall -IC:/msys64/mingw64/include
+CXX      = clang++
+CXXFLAGS = -Wall -Wextra -g -std=c++17 \
+           -I/usr/local/include \
+           -I../../../../src/libs/witty/include \
+           -I../../../../src/view/view \
+           -I../../../../src/model/include
+PROG=utest
+LDFLAGS  = -L/usr/local/lib -lgtest -pthread \
+           -L../../../../src/libs/witty/lib -lwt -lwtdbo -lwtdbosqlite3 -lwttest
 
 # Source files
-SRCS  = main.cpp adminView_unit_tests.cpp \
-			  ../../../../src/view/view/adminView.cpp \
+SRCS_TEST   = main.cpp adminView_unit_tests.cpp
+SRCS_APP    = ../../../../src/view/view/adminView.cpp \
               ../../../../src/model/lib/database.cpp \
               ../../../../src/model/lib/user.cpp \
               ../../../../src/model/lib/certification.cpp
 
-OBJS = ${SRCS:.cpp=.o}
-
-LDFLAGS  = -LC:/msys64/mingw64/lib -lwt -lwthttp -lwtdbosqlite3 -lwtdbo -lwttest \
-	-lboost_thread-mt -lboost_filesystem-mt -lboost_program_options-mt \
-	-lboost_date_time-mt -lsqlite3 \
-	-lws2_32 -lole32 -lgtest -lgtest_main
+OBJS = main.o adminView_unit_tests.o adminView.o database.o user.o certification.o
 
 .PHONY: all clean
 
@@ -27,11 +28,11 @@ utest: ${OBJS}
 # Compile application sources (from src tree) into local .o files
 adminView.o: ../../../../src/view/view/adminView.h ../../../../src/view/view/adminView.cpp
 
-database.o: ../../../../src/model/lib/database.h ../../../../src/model/lib/database.cpp
+database.o: ../../../../src/model/include/database.h ../../../../src/model/lib/database.cpp
 
-user.o: ../../../../src/model/lib/user.h ../../../../src/model/lib/user.cpp
+user.o: ../../../../src/model/include/user.h ../../../../src/model/lib/user.cpp
 
-certification.o: ../../../../src/model/lib/certification.h ../../../../src/model/lib/certification.cpp
+certification.o: ../../../../src/model/include/certification.h ../../../../src/model/lib/certification.cpp
 
 clean:
 	@rm -f utest ${OBJS} *.core

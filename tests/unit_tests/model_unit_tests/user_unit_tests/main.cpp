@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 
-#include "user.h"
+#include "../../../../src/model/include/user.h"
 
 int main(int argc, char** argv)
 {

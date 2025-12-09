@@ -1,14 +1,16 @@
 # Makefile for UserDetailsModel Class unit tests.
-CXX=C:/msys64/mingw64/bin/g++
-CXXFLAGS=-Wall -IC:/msys64/mingw64/include
+CXX=clang++
+CXXFLAGS = -Wall -Wextra -g -std=c++17 \
+           -I/usr/local/include \
+           -I../../../../src/libs/witty/include \
+           -I../../../../src/view/view \
+           -I../../../../src/model/include
 SRCS=main.cpp ../../../../src/view/userDetailsModel.cpp userDetailsModel_unit_tests.cpp \
 	../../../../src/model/lib/authSession.cpp ../../../../src/model/lib/user.cpp \
 	../../../../src/model/lib/database.cpp ../../../../src/model/lib/certification.cpp
-OBJS=${SRCS:.cpp=.o}
-LDFLAGS=-LC:/msys64/mingw64/lib -lwt -lwthttp -lwtdbosqlite3 -lwtdbo -lwttest \
-	-lboost_thread-mt -lboost_filesystem-mt -lboost_program_options-mt \
-	-lboost_date_time-mt -lsqlite3 -ld2d1 -ldwrite -lwindowscodecs -lshlwapi \
-	-lws2_32 -lole32 -lgtest -lgtest_main
+OBJS=main.o userDetailsModel.o userDetailsModel_unit_tests.o authSession.o user.o database.o certification.o
+LDFLAGS  = -L/usr/local/lib -lgtest -pthread \
+           -L../../../../src/libs/witty/lib -lwt -lwtdbo -lwtdbosqlite3 -lwttest
 
 .PHONY: all clean
 

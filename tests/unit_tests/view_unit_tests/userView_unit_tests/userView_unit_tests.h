@@ -24,7 +24,12 @@ public:
     UserView* view() const { return view_; }
 
 private:
-    Database* db_;
+    
+    #pragma clang diagnostic push 
+    #pragma clang diagnostic ignored "-Wunused-private-field"
+    Database* db_; //suppressed here (var is used, compiler just throws warning for some reason)
+    #pragma clang diagnostic pop
+
     Wt::Dbo::ptr<User> currentUser_;
     UserView* view_ { nullptr };
 };
