@@ -1,14 +1,19 @@
 # Makefile for UserView Class unit tests.
-CXX=C:/msys64/mingw64/bin/g++
-CXXFLAGS=-Wall -IC:/msys64/mingw64/include
+CXX=clang++
+CXXFLAGS=-Wall -Wextra -g -std=c++17
 SRCS=main.cpp ../../../../src/view/view/userView.cpp userView_unit_tests.cpp \
 	../../../../src/model/lib/certification.cpp ../../../../src/model/lib/user.cpp \
 	../../../../src/model/lib/database.cpp
-OBJS=${SRCS:.cpp=.o}
-LDFLAGS=-LC:/msys64/mingw64/lib -lwt -lwthttp -lwtdbosqlite3 -lwtdbo -lwttest \
-	-lboost_thread-mt -lboost_filesystem-mt -lboost_program_options-mt \
-	-lboost_date_time-mt -lsqlite3 -ld2d1 -ldwrite -lwindowscodecs -lshlwapi \
-	-lws2_32 -lole32 -lgtest -lgtest_main
+OBJS=main.o userView.o userView_unit_tests.o certification.o user.o database.o
+GTEST_DIR=/usr/local
+WT_DIR=../../../../src/libs/witty
+CXXFLAGS+= -I${GTEST_DIR}/include -I${WT_DIR}/include \
+           -I../../../../src/model/include \
+           -I../../../../src/view \
+           -I../../../../src/view/view	
+
+LDFLAGS=-L${GTEST_DIR}/lib -lgtest \
+        -L${WT_DIR}/lib -lwt -lwtdbo -lwtdbosqlite3 -lwttest
 
 .PHONY: all clean
 
