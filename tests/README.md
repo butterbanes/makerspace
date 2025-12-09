@@ -13,6 +13,6 @@ These are the test results for all unit tests, peer review tests, integration te
 
 ## Acceptance Tests
 * [Requirements Traceability Verification Matrix](../sdl/TraceMat.md)
-* Presentation Slides (needs added)
+* [Presentation Slides](<Makerspace Member Skills Tracker - Final Presentation.pptx>)
 
 [Back](../sdl/README.md)

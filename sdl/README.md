@@ -15,8 +15,8 @@ The SDL contains all of the project's documentation including the following:
 * [Requirements Traceability Verification Matrix (RTVM)](./TraceMat.md)
 * Test Plan
 * [Test results for every formal test (peer review tests, unit tests, integration tests, acceptance tests)](../tests/)
-* Software User Manual (needs added)
-* Presentation Slides (needs added)
+* [Software User Manual](./user_manual/)
+* [Presentation Slides](<Makerspace Member Skills Tracker - Final Presentation.pptx>)
 
 As these documents are created, link them with markdown. For entries in the above list that are multiple documents, create an appropriately named folder and link it. Every created folder should contain a `README.md` that links all the documents inside the folder.
 
