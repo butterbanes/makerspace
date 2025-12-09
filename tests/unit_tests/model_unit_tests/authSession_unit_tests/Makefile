@@ -1,5 +1,5 @@
 # Makefile for AuthSession Class unit tests.
-CXX=clang++
+CXX=$(shell which clang++)
 CXXFLAGS=-Wall -Wextra -g -std=c++17
 PROG=utest
 SRCS=main.cpp ../../../../src/model/lib/authSession.cpp authSession_unit_tests.cpp \

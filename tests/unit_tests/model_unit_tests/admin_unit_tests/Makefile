@@ -1,5 +1,4 @@
 # Makefile for Admin Class unit tests.
-
 CXX = clang++
 CXXFLAGS = -Wall -Wextra -g -std=c++17 -I/usr/local/include
 PROG=utest
